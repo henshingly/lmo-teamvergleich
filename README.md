@@ -19,7 +19,7 @@ Ursprünglich von HT (2004), jetzt für PHP 8.2 bis 8.4 und den aktuellen [LMO](
 ### Installation
 
 1. Kopiere den Inhalt des Ordners `lmo/` in das Hauptverzeichnis Deines LMO. Das Addon ersetzt **keine** Kerndateien mehr.
-2. Öffne im Adminbereich den Menüpunkt **Team Vergleich**, wähle die Liga, das Template und den Modus (HTML oder PDF) und erstelle die `.stats`-Datei.
+2. Öffne im Adminbereich den Menüpunkt **Team Vergleich**. Die Übersicht zeigt alle Ligen und ob sie eingerichtet sind. Mit *Einrichten* bzw. *Bearbeiten* stellst Du Template, Modus (HTML oder PDF), Symbole und optional das Ligenarchiv ein, *Löschen* entfernt die Einstellungen.
 3. Aktiviere den Teamvergleich bei der Liga unter *Bearbeiten → Grundeinstellungen → Anzeigen/Darstellung → Verlinkungen → Team Vergleich*. Neue Ligen haben ihn bereits aktiv.
 
 Bereits vorhandene `.stats`-Dateien und Templates aus Version 1.x funktionieren weiter. Eigene Templates sollten als vollständige HTML-Seiten aufgebaut sein; zusätzlich steht der Platzhalter `<!--Lang-->` für den Sprachcode zur Verfügung.

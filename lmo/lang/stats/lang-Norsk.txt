@@ -40,7 +40,7 @@
 039=Høyeste borteseier
 060=OVERSETTELSE AV
 061=YOUR NAME
-200=Oppretting av en .stats-fil for teamsammenligning
+200=Team comparison: league settings
 201=Ligavalg
 202=Liganavn (uten '.l98')
 203=Ligaarkiv for liga
@@ -69,3 +69,22 @@
 226 = tilbake
 227=Lag .stats-fil
 228=
+240=Overview of the leagues
+241=Status
+242=set up
+243=not set up
+244=Edit
+245=Set up
+246=Delete
+247=Settings for the league
+248=Include archive leagues
+249=Archive folder
+250=Archive leagues found
+251=Save
+252=Cancel
+254=Really delete the settings of this league?
+255=settings deleted
+256=saved
+257=Invalid value: the number of match days may only contain digits (0-99).
+259=No archive leagues found
+262=(empty = do not show upcoming games)

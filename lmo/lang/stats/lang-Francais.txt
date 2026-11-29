@@ -40,7 +40,7 @@
 039=Plus grande victoire à l'extérieur
 060=TRADUCTION DE
 061=YOUR NAME
-200=Création d'un fichier .stats pour comparaison d'équipe
+200=Team comparison: league settings
 201=Sélection de la ligue
 202=Nom de la ligue (sans '.l98')
 203=Archive de la ligue pour la ligue
@@ -69,3 +69,22 @@
 226=retour
 227=Créer un fichier .stats
 228=
+240=Overview of the leagues
+241=Status
+242=set up
+243=not set up
+244=Edit
+245=Set up
+246=Delete
+247=Settings for the league
+248=Include archive leagues
+249=Archive folder
+250=Archive leagues found
+251=Save
+252=Cancel
+254=Really delete the settings of this league?
+255=settings deleted
+256=saved
+257=Invalid value: the number of match days may only contain digits (0-99).
+259=No archive leagues found
+262=(empty = do not show upcoming games)

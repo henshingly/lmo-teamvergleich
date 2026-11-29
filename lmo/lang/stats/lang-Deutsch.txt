@@ -40,7 +40,7 @@
 039=Höchster Auswärtssieg
 060=ÜBERSETZUNG VON
 061=YOUR NAME
-200=Erstellung einer .stats-Datei für den Teamvergleich
+200=Teamvergleich: Einstellungen der Ligen
 201=Ligaauswahl
 202=Liganame (ohne '.l98')
 203=Ligenarchiv für Liga
@@ -69,3 +69,22 @@
 226=zurück
 227=.stats Datei erstellen
 228=
+240=Übersicht der Ligen
+241=Status
+242=eingerichtet
+243=nicht eingerichtet
+244=Bearbeiten
+245=Einrichten
+246=Löschen
+247=Einstellungen für die Liga
+248=Archivligen einbeziehen
+249=Archivordner
+250=Gefundene Archivligen
+251=Speichern
+252=Abbrechen
+254=Die Einstellungen dieser Liga wirklich löschen?
+255=Einstellungen gelöscht
+256=gespeichert
+257=Ungültige Angabe: Die Anzahl der Spieltage darf nur aus Ziffern (0-99) bestehen.
+259=Keine Archivligen gefunden
+262=(leer = keine nächsten Spiele anzeigen)

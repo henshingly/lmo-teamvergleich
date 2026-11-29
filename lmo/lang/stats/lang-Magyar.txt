@@ -40,7 +40,7 @@
 039=Highest away win
 060=ÜBERSETZUNG VON
 061=YOUR NAME
-200=Erstellung einer .stats-Datei für den Teamvergleich
+200=Team comparison: league settings
 201=Ligaauswahl
 202=Liganame (ohne '.l98')
 203=Ligenarchiv für Liga
@@ -69,3 +69,22 @@
 226=zurück
 227=.stats Datei erstellen
 228=
+240=Overview of the leagues
+241=Status
+242=set up
+243=not set up
+244=Edit
+245=Set up
+246=Delete
+247=Settings for the league
+248=Include archive leagues
+249=Archive folder
+250=Archive leagues found
+251=Save
+252=Cancel
+254=Really delete the settings of this league?
+255=settings deleted
+256=saved
+257=Invalid value: the number of match days may only contain digits (0-99).
+259=No archive leagues found
+262=(empty = do not show upcoming games)
