@@ -6,7 +6,7 @@
 
 ## Deutsch
 
-Das Addon **Teamvergleich** zeigt bei jeder Partie ein kleines Symbol. Ein Klick öffnet ein Fenster mit den bisherigen Begegnungen der beiden Mannschaften (auch aus dem Ligenarchiv), der Tabellenposition, den nächsten Spielen und einer Gesamtbilanz. Die Ausgabe gibt es als HTML-Seite oder als PDF.
+Das Addon **Teamvergleich** zeigt bei jeder Partie ein kleines Symbol. Ein Klick öffnet ein Overlay (alternativ Popup-Fenster oder neuer Tab) mit den bisherigen Begegnungen der beiden Mannschaften (auch aus dem Ligenarchiv), der Tabellenposition, den nächsten Spielen und einer Gesamtbilanz. Die Ausgabe gibt es als HTML-Seite oder als PDF.
 
 Ursprünglich von HT (2004), jetzt für PHP 8.2 bis 8.4 und den aktuellen [LMO](https://github.com/henshingly/lmo_php8) überarbeitet.
 
@@ -34,8 +34,8 @@ Bereits vorhandene `.stats`-Dateien und Templates aus Version 1.x funktionieren 
 | `createstats.php` | `addon/stats/` | Adminseite zum Erstellen der `.stats`-Datei |
 | `lmo-*.inc.php` | `addon/stats/` | Einbindung in Spielplan, Ergebnisse, KO-Runde und Tippspiel |
 | `classes/pdf/` | `addon/classlib/` | PDF-Bibliothek [R&OS pdf-php](https://github.com/rospdf/pdf-php) 0.12.67, identisch mit dem [PDF-Addon](https://github.com/henshingly/lmo-pdf-addon) |
-| `*.tpl.php` | `template/stats/` | Templates `standard`, `bigsymbol`, `komplett`, `yellow` |
-| `cfg.txt` | `config/stats/` | Größe des Fensters |
+| `*.tpl.php` | `template/stats/` | Templates `modern` (Standard), `standard`, `bigsymbol`, `komplett`, `yellow` |
+| `cfg.txt` | `config/stats/` | Anzeige (`anzeige=overlay|window|tab`), Breite und Höhe; im Admin unter *Allgemeine Einstellungen* |
 | `<Liga>.stats` | `config/stats/` | Einstellungen je Liga (wird im Admin erstellt) |
 
 ### Einstellungen je Liga
@@ -48,12 +48,13 @@ Modus (HTML/PDF), Template, Platzhalter für nicht gespielte Partien (`tordummy`
 - Keine Kerndateien mehr im Paket: Die Anbindung ist im LMO selbst enthalten und nur aktiv, wenn das Addon vorhanden ist
 - Sicherheit: Teamnamen, Notizen und Spielbericht-Adressen werden maskiert, die Ligaangabe wird geprüft, die `.stats`-Datei wird nur für vorhandene Ligen geschrieben
 - Der PDF-Link in der HTML-Ansicht funktioniert wieder (`stats.php?...&pdf=1`)
-- Neue, responsive Templates mit hellem und dunklem Farbschema, Popup-Link ohne JavaScript-Zwang
+- Neue, responsive Templates mit hellem und dunklem Farbschema; neues Standard-Template `modern` (Kartenlayout, Bilanzbalken, Sieger hervorgehoben)
+- Der Vergleich öffnet standardmäßig als Overlay auf der Seite (ohne Popup-Blocker, auch mobil); alternativ Popup-Fenster oder neuer Tab, einstellbar im Admin unter *Allgemeine Einstellungen*. Ohne JavaScript funktioniert der Link als normaler Link
 - PDF mit UTF-8 (Umlaute), die PDF-Bibliothek wird vom Addon selbst geladen, ohne die `classlib/ini.php` zu ersetzen; sie ist identisch mit der des PDF-Addons
 
 ## English
 
-The **Team comparison** addon adds a small symbol to every game. A click opens a window with the previous meetings of both teams (including the league archive), their table positions, upcoming games and an overall balance. The output is available as HTML page or as PDF.
+The **Team comparison** addon adds a small symbol to every game. A click opens an overlay (alternatively a popup window or a new tab) with the previous meetings of both teams (including the league archive), their table positions, upcoming games and an overall balance. The output is available as HTML page or as PDF.
 
 Originally by HT (2004), now updated for PHP 8.2 to 8.4 and the current [LMO](https://github.com/henshingly/lmo_php8).
 

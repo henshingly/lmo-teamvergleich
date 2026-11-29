@@ -106,7 +106,7 @@ function tvSymbolList(): array
 function tvDefaults(): array
 {
     return [
-        'modus' => '1', 'template' => 'standard', 'tordummy' => '_', 'spieltageminus' => '', 'spieltageplus' => '',
+        'modus' => '1', 'template' => 'modern', 'tordummy' => '_', 'spieltageminus' => '', 'spieltageplus' => '',
         'pdf_verlinken' => '0', 'notizen_verlinken' => '0', 'spielberichte_verlinken' => '0',
         'pdf_symbol' => 'pdf.svg', 'note_symbol' => 'note.svg', 'gamereport_symbol' => 'gamereport.svg',
         'archiv_on' => '0', 'archiv' => '', 'sortdirection' => 'desc',
@@ -161,7 +161,7 @@ function tvCheckPost(array $post, array $templates, array $symbols, array $archi
     $values = tvDefaults();
     $errors = [];
     $values['modus'] = (string)($post['modus'] ?? '1') === '2' ? '2' : '1';
-    $values['template'] = in_array((string)($post['template'] ?? ''), $templates, true) ? (string)$post['template'] : 'standard';
+    $values['template'] = in_array((string)($post['template'] ?? ''), $templates, true) ? (string)$post['template'] : 'modern';
     $dummy = preg_replace('/[\x00-\x1F"]/u', '', trim((string)($post['tordummy'] ?? '_')));
     $values['tordummy'] = $dummy === '' || mb_strlen((string)$dummy) > 3 ? '_' : (string)$dummy;
     foreach (['spieltageminus', 'spieltageplus'] as $field) {
@@ -268,6 +268,22 @@ if ($tvLiga !== '' && !in_array($tvLiga, $tvLeagues, true)) {
 $tvValues = tvDefaults();
 $tvMessage = '';
 
+if ($tvAction === 'savecfg') {
+    $tvMode = (string)($_POST['anzeige'] ?? 'overlay');
+    $tvMode = in_array($tvMode, ['overlay', 'window', 'tab'], true) ? $tvMode : 'overlay';
+    $tvWidth = max(300, min(2000, (int)($_POST['popup_breite'] ?? 700)));
+    $tvHeight = max(200, min(2000, (int)($_POST['popup_hoehe'] ?? 500)));
+    $tvContent = 'anzeige=' . $tvMode . "\npopup_breite=" . $tvWidth . "\npopup_hoehe=" . $tvHeight . "\n";
+    if (file_put_contents(PATH_TO_CONFIGDIR . '/stats/cfg.txt', $tvContent) !== false) {
+        $cfgarray['stats']['anzeige'] = $tvMode;
+        $cfgarray['stats']['popup_breite'] = (string)$tvWidth;
+        $cfgarray['stats']['popup_hoehe'] = (string)$tvHeight;
+        $tvMessage = tvT(269) . ': ' . tvT(256);
+    }
+    $tvAction = '';
+    $tvLiga = '';
+}
+
 if ($tvLiga !== '' && $tvAction === 'delete') {
     $tvFile = PATH_TO_CONFIGDIR . '/stats/' . $tvLiga . '.stats';
     if (is_file($tvFile) && unlink($tvFile)) {
@@ -314,6 +330,19 @@ if ($tvLiga === '' || $tvAction === '') {
         echo '<td>' . ($tvExists ? '<a href="' . $tvUrl . '&amp;liga=' . rawurlencode($tvName) . '&amp;do=delete">' . tvT(246) . '</a>' : '') . '</td></tr>';
     }
     echo '</table>';
+
+    [$tvWidth, $tvHeight] = tvPopupSize();
+    $tvMode = tvDisplayMode();
+    echo '<h3>' . tvT(269) . '</h3>';
+    echo '<form action="' . $tvUrl . '" method="post"><input type="hidden" name="stats_action" value="savecfg"><table style="margin:0 auto">';
+    echo '<tr><td align="right">' . tvT(263) . ':&nbsp;</td><td align="left"><select name="anzeige">';
+    foreach (['overlay' => 264, 'window' => 265, 'tab' => 266] as $tvKey => $tvLabel) {
+        echo '<option value="' . $tvKey . '"' . ($tvKey === $tvMode ? ' selected' : '') . '>' . tvT($tvLabel) . '</option>';
+    }
+    echo '</select></td></tr>';
+    echo '<tr><td align="right">' . tvT(267) . ':&nbsp;</td><td align="left"><input type="text" name="popup_breite" size="5" value="' . $tvWidth . '"></td></tr>';
+    echo '<tr><td align="right">' . tvT(268) . ':&nbsp;</td><td align="left"><input type="text" name="popup_hoehe" size="5" value="' . $tvHeight . '"></td></tr>';
+    echo '<tr><td></td><td align="left"><input type="submit" value="' . tvT(251) . '"></td></tr></table></form>';
 } elseif ($tvAction === 'confirmdelete') {
     echo '<p>' . tvH($tvLiga) . ': ' . tvT(254) . '</p>';
     echo '<form action="' . $tvUrl . '" method="post"><input type="hidden" name="liga" value="' . tvH($tvLiga) . '"><input type="hidden" name="stats_action" value="delete">';

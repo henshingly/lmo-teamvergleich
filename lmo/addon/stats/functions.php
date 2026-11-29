@@ -23,16 +23,83 @@ function tvH($value): string
 }
 
 /**
- * Returns the popup size from config/stats/cfg.txt.
+ * Returns the size of the overlay (max. width) and of the popup window from config/stats/cfg.txt.
  *
  * @return array{0:int,1:int} width and height
  */
 function tvPopupSize(): array
 {
     global $cfgarray;
-    $width = (int)($cfgarray['stats']['popup_breite'] ?? 550);
+    $width = (int)($cfgarray['stats']['popup_breite'] ?? 700);
     $height = (int)($cfgarray['stats']['popup_hoehe'] ?? 500);
-    return [$width > 0 ? $width : 550, $height > 0 ? $height : 500];
+    return [$width > 0 ? $width : 700, $height > 0 ? $height : 500];
+}
+
+/**
+ * Returns how the comparison is opened: 'overlay' (dialog on the page), 'window' (popup window) or 'tab' (new tab).
+ */
+function tvDisplayMode(): string
+{
+    global $cfgarray;
+    $mode = (string)($cfgarray['stats']['anzeige'] ?? 'overlay');
+    return in_array($mode, ['overlay', 'window', 'tab'], true) ? $mode : 'overlay';
+}
+
+/**
+ * JavaScript and CSS of the overlay dialog (sent only once per page).
+ */
+function tvOverlayScript(): string
+{
+    static $sent = false;
+    if ($sent) {
+        return '';
+    }
+    $sent = true;
+    return <<<'HTML'
+<style>
+#tv-dialog{border:0;padding:0;border-radius:14px;background:transparent;overflow:visible;max-width:96vw;width:96vw}
+#tv-dialog::backdrop{background:rgba(0,0,0,.55)}
+#tv-dialog iframe{display:block;width:100%;border:0;border-radius:14px;background:Canvas;color-scheme:light dark}
+#tv-dialog button{position:absolute;top:-14px;right:-14px;width:32px;height:32px;border-radius:50%;border:0;background:#fff;color:#111;font:20px/32px sans-serif;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.5);padding:0}
+</style>
+<script>
+(function () {
+    if (window.tvOverlayReady) { return; }
+    window.tvOverlayReady = true;
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest ? e.target.closest('a[data-tv-overlay]') : null;
+        if (!a || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || typeof HTMLDialogElement === 'undefined') { return; }
+        e.preventDefault();
+        var d = document.getElementById('tv-dialog');
+        if (d) { d.remove(); }
+        d = document.createElement('dialog');
+        d.id = 'tv-dialog';
+        d.style.maxWidth = Math.max(300, parseInt(a.getAttribute('data-tv-width'), 10) || 700) + 'px';
+        var f = document.createElement('iframe');
+        f.style.height = '70vh';
+        f.title = a.getAttribute('data-tv-title') || '';
+        f.onload = function () {
+            try {
+                var h = f.contentDocument.documentElement.scrollHeight;
+                f.style.height = Math.min(h, Math.round(window.innerHeight * 0.9)) + 'px';
+            } catch (err) { }
+        };
+        f.src = a.href;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-label', 'Close');
+        b.textContent = '\u00d7';
+        b.onclick = function () { d.close(); };
+        d.appendChild(f);
+        d.appendChild(b);
+        d.addEventListener('click', function (ev) { if (ev.target === d) { d.close(); } });
+        d.addEventListener('close', function () { d.remove(); });
+        document.body.appendChild(d);
+        d.showModal();
+    });
+}());
+</script>
+HTML;
 }
 
 /**
@@ -97,7 +164,7 @@ function tvCompareUrl(string $liga, string $teamA, string $teamB, bool $pdf = fa
 }
 
 /**
- * Link (with popup window) to the comparison of two teams.
+ * Link to the comparison of two teams (overlay dialog, popup window or new tab, see cfg.txt).
  *
  * @param string $liga  league file name without ".l98"
  * @param string $style 'popup' (symbol with tooltip) or 'icon' (bootstrap icon)
@@ -109,18 +176,28 @@ function tvCompareLink(string $liga, string $teamA, string $teamB, string $style
     $teamA = trim(strip_tags($teamA));
     $teamB = trim(strip_tags($teamB));
     $url = tvCompareUrl($liga, $teamA, $teamB);
-    $onclick = "window.open(this.href,'lmostats','width=" . $width . ',height=' . $height
-        . ",left=0,top=0,scrollbars=yes');return false;";
     $tip1 = $text['stats'][2] ?? '';
     $tip2 = $text['stats'][3] ?? '';
+    $mode = tvDisplayMode();
+
+    if ($mode === 'window') {
+        $attributes = ' target="lmostats" onclick="' . "window.open(this.href,'lmostats','width=" . $width . ',height=' . $height
+            . ",left=0,top=0,scrollbars=yes');return false;" . '"';
+    } elseif ($mode === 'tab') {
+        $attributes = ' target="_blank" rel="noopener"';
+    } else {
+        $attributes = ' target="_blank" rel="noopener" data-tv-overlay="1" data-tv-width="' . $width . '"'
+            . ' data-tv-title="' . tvH($teamA . ' - ' . $teamB) . '"';
+    }
+    $script = $mode === 'overlay' ? tvOverlayScript() : '';
 
     if ($style === 'icon') {
-        return '<a href="' . $url . '" target="lmostats" onclick="' . $onclick . '"'
+        return $script . '<a href="' . $url . '"' . $attributes
             . ' data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="' . tvH($tip1) . '">'
             . '<i class="bi bi-clipboard-data text-danger" style="font-size: 1.3rem;"></i></a>';
     }
 
-    return '<a href="' . $url . '" target="lmostats" onclick="' . $onclick . '">'
+    return $script . '<a href="' . $url . '"' . $attributes . '>'
         . '<span class="popup"><strong style="display:block;text-align:center">'
         . tvH($teamA) . '<br>' . tvTeamIcon($teamA) . '<br>-<br>' . tvTeamIcon($teamB) . '<br>' . tvH($teamB)
         . '</strong><br><br>' . tvH($tip1) . '<br>' . tvH($tip2) . '</span>'

@@ -88,3 +88,10 @@
 257=Ungültige Angabe: Die Anzahl der Spieltage darf nur aus Ziffern (0-99) bestehen.
 259=Keine Archivligen gefunden
 262=(leer = keine nächsten Spiele anzeigen)
+263=Anzeige des Vergleichs
+264=Overlay auf der Seite
+265=Neues Fenster (Popup)
+266=Neuer Tab
+267=Maximale Breite bzw. Fensterbreite (px)
+268=Fensterhöhe (px, nur Popup)
+269=Allgemeine Einstellungen

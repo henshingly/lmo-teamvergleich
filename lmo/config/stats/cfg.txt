@@ -1,2 +1,3 @@
+anzeige=overlay
+popup_breite=700
 popup_hoehe=500
-popup_breite=550

@@ -52,9 +52,9 @@ if ($wantsPdf) {
     exit;
 }
 
-$template_name = preg_replace('/[^A-Za-z0-9_\-]/', '', (string)($multi_cfgarray['template'] ?? 'standard'));
+$template_name = preg_replace('/[^A-Za-z0-9_\-]/', '', (string)($multi_cfgarray['template'] ?? 'modern'));
 if ($template_name === '' || !is_file(PATH_TO_TEMPLATEDIR . '/stats/' . $template_name . '.tpl.php')) {
-    $template_name = 'standard';
+    $template_name = 'modern';
 }
 $template = new HTML_Template_IT(PATH_TO_TEMPLATEDIR . '/stats');
 $template->loadTemplatefile($template_name . '.tpl.php');
