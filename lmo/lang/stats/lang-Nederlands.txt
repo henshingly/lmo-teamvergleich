@@ -35,6 +35,9 @@
 034=Punten
 035=Datum
 036=Resultaat
+037=Hoogste overwinningen
+038=Hoogste thuisoverwinning
+039=Hoogste uitoverwinning
 060=VERTALING VAN
 061=GOOGLE
 200=Aanmaken van een .stats-bestand voor teamvergelijking

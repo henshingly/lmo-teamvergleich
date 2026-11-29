@@ -73,4 +73,4 @@ Existing `.stats` files and templates of version 1.x keep working. Custom templa
 
 ### Credits
 
-Original addon by HT and Horten, PDF code by Torsten Hofmann, PDF library [R&OS pdf-php](https://github.com/rospdf/pdf-php), update by Henshingly. License: the original addon code is licensed under GPL-2.0-or-later (see the file headers), the PDF library under MIT (`lib/rospdf/LICENSE`).
+Original addon by HT and Horten, PDF code by Torsten Hofmann, PDF library [R&OS pdf-php](https://github.com/rospdf/pdf-php), update by Henshingly. License: the addon is licensed under GPL-2.0-or-later (see `LICENSE`), the PDF library under MIT (`lib/rospdf/LICENSE`).

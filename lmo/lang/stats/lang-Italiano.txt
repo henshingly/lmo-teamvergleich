@@ -35,6 +35,9 @@
 034=Pkt
 035=Datum
 036=Ergebnis
+037=Vittorie più larghe
+038=Vittoria interna più larga
+039=Vittoria esterna più larga
 060=ÜBERSETZUNG VON
 061=YOUR NAME
 200=Erstellung einer .stats-Datei für den Teamvergleich

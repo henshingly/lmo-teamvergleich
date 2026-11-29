@@ -35,6 +35,9 @@
 034=Pts
 035=Dato
 036=Resultat
+037=Høyeste seire
+038=Høyeste hjemmeseier
+039=Høyeste borteseier
 060=OVERSETTELSE AV
 061=YOUR NAME
 200=Oppretting av en .stats-fil for teamsammenligning

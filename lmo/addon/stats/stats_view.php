@@ -165,6 +165,10 @@ if ((string)($tv_cfg['pdf_verlinken'] ?? '0') === '1') {
 $template->setVariable('Pdf', $tv_pdf);
 $template->setVariable('Lang', tvH($text[798] ?? 'en'));
 $template->setVariable('Text', tvH($text['stats'][4]));
+$template->setVariable('TextHigh', tvH($text['stats'][37] ?? ''));
+$template->setVariable('TextTeam', tvH($text[281] ?? ''));
+$template->setVariable('TextHighHome', tvH($text['stats'][38] ?? ''));
+$template->setVariable('TextHighAway', tvH($text['stats'][39] ?? ''));
 $template->setVariable('Text1', tvH($text['stats'][5]));
 $template->setVariable('Text2', tvH($text['stats'][6]));
 $template->setVariable('VERSION', TEAM_VERGLEICH);

@@ -87,12 +87,12 @@ a:hover span.popup {
       <br>
       <table style="width:auto;margin:0 auto">
         <tr>
-          <td class="vTitle" colspan="3">H&ouml;chste Siege</td>
+          <td class="vTitle" colspan="3"><!--TextHigh--></td>
         </tr>
         <tr class="vZeilenklasse">
-          <td><b>Mannschaft</b></td>
-          <td style="text-align:center"><b>&nbsp;H&ouml;chster Heimsieg&nbsp;</b></td>
-          <td style="text-align:center"><b>&nbsp;H&ouml;chster Ausw&auml;rtssieg</b></td>
+          <td><b><!--TextTeam--></b></td>
+          <td style="text-align:center"><b>&nbsp;<!--TextHighHome-->&nbsp;</b></td>
+          <td style="text-align:center"><b>&nbsp;<!--TextHighAway--></b></td>
         </tr>
         <tr class="Zeilenklasse">
           <td><!--Teama--></td>

@@ -35,6 +35,9 @@
 034=Pkt
 035=Datum
 036=Ergebnis
+037=Maiores vitórias
+038=Maior vitória em casa
+039=Maior vitória fora
 060=ÜBERSETZUNG VON
 061=YOUR NAME
 200=Erstellung einer .stats-Datei für den Teamvergleich

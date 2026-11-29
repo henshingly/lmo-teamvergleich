@@ -35,6 +35,9 @@
 034=Points
 035=Date
 036=Résultat
+037=Plus grandes victoires
+038=Plus grande victoire à domicile
+039=Plus grande victoire à l'extérieur
 060=TRADUCTION DE
 061=YOUR NAME
 200=Création d'un fichier .stats pour comparaison d'équipe

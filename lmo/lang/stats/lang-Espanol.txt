@@ -35,6 +35,9 @@
 034=Puntos
 035=Fecha
 036=Resultado
+037=Mayores victorias
+038=Mayor victoria como local
+039=Mayor victoria como visitante
 060=TRADUCCIÓN DE
 061=GOOGLE
 200=Creación de un archivo .stats para comparación de equipos

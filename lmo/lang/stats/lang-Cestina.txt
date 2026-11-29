@@ -35,6 +35,9 @@
 034=Body
 035=Datum
 036=Výsledek
+037=Highest wins
+038=Highest home win
+039=Highest away win
 060=PREKLAD Z
 061=Tomáš Brixí
 200=Vytvorení souboru .stats pro týmové srovnání
