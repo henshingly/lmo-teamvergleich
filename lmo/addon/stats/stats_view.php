@@ -44,7 +44,7 @@ foreach ($tv_data['table'] as $row) {
     ]);
 }
 $tv_table .= "      </table>";
-$template->setVariable('Tabelle', $tv_table);
+$template->setVariable('Tabelle', $tv_data['table'] === [] ? '' : $tv_table);
 
 // upcoming games of both teams
 foreach (['a' => [$a, 'Spiela'], 'b' => [$b, 'Spielb']] as $key => [$team, $variable]) {
@@ -64,7 +64,7 @@ foreach (['a' => [$a, 'Spiela'], 'b' => [$b, 'Spielb']] as $key => [$team, $vari
             [tvH($game['tore'])],
         ]);
     }
-    $template->setVariable($variable, $html . "      </table>\n");
+    $template->setVariable($variable, $tv_data['upcoming'][$key] === [] ? '' : $html . "      </table>\n");
 }
 
 // direct comparisons per league
@@ -74,6 +74,15 @@ foreach (['HeimsiegA', 'GastsiegA', 'HeimsiegB', 'GastsiegB'] as $tv_name) {
 $tv_report_on = (string)($tv_cfg['spielberichte_verlinken'] ?? '0') === '1';
 $tv_note_on = (string)($tv_cfg['notizen_verlinken'] ?? '0') === '1';
 $tv_icon_dir = URL_TO_IMGDIR . '/stats/';
+$template->setCurrentBlock();
+$template->setVariable([
+    'Teama' => tvH($a),
+    'Teamb' => tvH($b),
+    'IconHeim' => tvTeamIcon($a, 'small', 24),
+    'IconHeimBig' => tvTeamIcon($a, 'big', 48),
+    'IconGast' => tvTeamIcon($b, 'small', 24),
+    'IconGastBig' => tvTeamIcon($b, 'big', 48),
+]);
 foreach ($tv_data['leagues'] as $league) {
     if ($league['matches'] === []) {
         continue;

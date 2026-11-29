@@ -40,6 +40,7 @@ body {
   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 .tv { max-width: 640px; margin: 0 auto; }
+.tv-card:empty { display: none; }
 .tv-card {
   margin: 0 0 12px;
   padding: 14px 16px;

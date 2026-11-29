@@ -80,7 +80,9 @@ function tvOverlayScript(): string
         f.title = a.getAttribute('data-tv-title') || '';
         f.onload = function () {
             try {
-                var h = f.contentDocument.documentElement.scrollHeight;
+                var b = f.contentDocument.body;
+                var cs = f.contentWindow.getComputedStyle(b);
+                var h = Math.ceil(b.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom));
                 f.style.height = Math.min(h, Math.round(window.innerHeight * 0.9)) + 'px';
             } catch (err) { }
         };
@@ -167,7 +169,7 @@ function tvCompareUrl(string $liga, string $teamA, string $teamB, bool $pdf = fa
  * Link to the comparison of two teams (overlay dialog, popup window or new tab, see cfg.txt).
  *
  * @param string $liga  league file name without ".l98"
- * @param string $style 'popup' (symbol with tooltip) or 'icon' (bootstrap icon)
+ * @param string $style 'popup' (symbol with tooltip) or 'icon' (plain symbol for the KO view)
  */
 function tvCompareLink(string $liga, string $teamA, string $teamB, string $style = 'popup'): string
 {
@@ -192,9 +194,8 @@ function tvCompareLink(string $liga, string $teamA, string $teamB, string $style
     $script = $mode === 'overlay' ? tvOverlayScript() : '';
 
     if ($style === 'icon') {
-        return $script . '<a href="' . $url . '"' . $attributes
-            . ' data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="' . tvH($tip1) . '">'
-            . '<i class="bi bi-clipboard-data text-danger" style="font-size: 1.3rem;"></i></a>';
+        return $script . '<a href="' . $url . '"' . $attributes . ' title="' . tvH($tip1) . '">'
+            . '<img src="' . URL_TO_IMGDIR . '/stats/comparison.svg" height="15" class="svg-no-style" border="0" alt="' . tvH($tip1) . '"></a>';
     }
 
     return $script . '<a href="' . $url . '"' . $attributes . '>'
@@ -263,7 +264,12 @@ function tvCollect(array $ligen, string $a, string $b, array $cfg, string $dirli
         }
         $data['ligaName'] = $liga->name;
         $spTag = '';
-        $table = $liga->calcTable($spTag);
+        try {
+            $table = $liga->calcTable($spTag);
+        } catch (\Throwable $e) {
+            // knock-out leagues have no table (the league library fails on an empty one)
+            $table = [];
+        }
         $pos = 0;
         foreach ($table as $row) {
             $pos++;
