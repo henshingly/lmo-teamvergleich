@@ -95,3 +95,4 @@
 267=Maximale Breite bzw. Fensterbreite (px)
 268=Fensterhöhe (px, nur Popup)
 269=Allgemeine Einstellungen
+270=Bisher keine Begegnung

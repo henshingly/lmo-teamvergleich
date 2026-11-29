@@ -54,6 +54,8 @@ body {
 .tv-team { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; font-size: 16px; text-align: center; }
 .tv-team img { max-height: 56px; width: auto; }
 .tv-vs { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+.tv-none { margin: 12px 0 0; text-align: center; color: var(--muted); }
+.tv-none:empty, .tv-empty .tv-bar, .tv-empty .tv-legend, .tv-empty .tv-goals { display: none; }
 .tv-bar { display: flex; height: 12px; margin: 14px 0 6px; overflow: hidden; border-radius: 999px; background: var(--line); }
 .tv-bar span { display: block; height: 100%; }
 .tv-bar .a { background: var(--a); }
@@ -94,7 +96,7 @@ img { vertical-align: middle; }
 </head>
 <body>
 <div class="tv">
-  <div class="tv-card">
+  <div class="tv-card <!--KlasseLeer-->">
     <p class="tv-kicker"><!--Text--></p>
     <div class="tv-teams">
       <div class="tv-team"><!--IconHeimBig--><span><!--Teama--></span></div>
@@ -110,6 +112,7 @@ img { vertical-align: middle; }
       <div class="end"><b><!--SiegeB--></b>S</div>
     </div>
     <div class="tv-goals"><!--ToreA--> : <!--ToreB--></div>
+    <p class="tv-none"><!--KeineBegegnung--></p>
   </div>
 
   <!-- BEGIN Liga -->

@@ -95,3 +95,4 @@
 267=Maximum width / window width (px)
 268=Window height (px, popup only)
 269=General settings
+270=No previous meeting

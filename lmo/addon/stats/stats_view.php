@@ -170,6 +170,9 @@ $template->setVariable('Statistik', $tv_stat . "      </table>");
 // balance bar (wins of team a / draws / wins of team b)
 $tv_total = $tv_sum['total'];
 $tv_games = max(1, (int)$tv_total['spiele']);
+$tv_none = (int)$tv_total['spiele'] === 0;
+$template->setVariable('KlasseLeer', $tv_none ? 'tv-empty' : '');
+$template->setVariable('KeineBegegnung', $tv_none ? tvH($text['stats'][270] ?? '') : '');
 $template->setVariable('SiegeA', (string)$tv_total['s']);
 $template->setVariable('Unentschieden', (string)$tv_total['u']);
 $template->setVariable('SiegeB', (string)$tv_total['n']);
