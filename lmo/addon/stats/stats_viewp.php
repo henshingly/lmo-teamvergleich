@@ -16,7 +16,7 @@ if (!defined('PATH_TO_ADDONDIR')) {
     exit;
 }
 
-require_once PATH_TO_ADDONDIR . '/stats/lib/rospdf/Cezpdf.php';
+require_once PATH_TO_ADDONDIR . '/classlib/classes/pdf/Cezpdf.php';
 
 $tv_data = tvCollect($fav_liga, $a, $b, $multi_cfgarray, $dirliga, $text);
 
@@ -34,7 +34,7 @@ $t = static function ($value): string {
 
 $pdf = new Cezpdf();
 $pdf->ezSetMargins(70, 70, 50, 50);
-$pdf->selectFont(PATH_TO_ADDONDIR . '/stats/lib/rospdf/fonts/Helvetica.afm');
+$pdf->selectFont(PATH_TO_ADDONDIR . '/classlib/classes/pdf/fonts/Helvetica.afm');
 $all = $pdf->openObject();
 $pdf->saveState();
 $pdf->setStrokeColor(0, 0, 0, 1);

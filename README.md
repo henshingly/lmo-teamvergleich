@@ -33,7 +33,7 @@ Bereits vorhandene `.stats`-Dateien und Templates aus Version 1.x funktionieren 
 | `functions.php` | `addon/stats/` | Gemeinsame Funktionen und Datenermittlung |
 | `createstats.php` | `addon/stats/` | Adminseite zum Erstellen der `.stats`-Datei |
 | `lmo-*.inc.php` | `addon/stats/` | Einbindung in Spielplan, Ergebnisse, KO-Runde und Tippspiel |
-| `lib/rospdf/` | `addon/stats/` | PDF-Bibliothek [R&OS pdf-php](https://github.com/rospdf/pdf-php) 0.12.67 |
+| `classes/pdf/` | `addon/classlib/` | PDF-Bibliothek [R&OS pdf-php](https://github.com/rospdf/pdf-php) 0.12.67, identisch mit dem [PDF-Addon](https://github.com/henshingly/lmo-pdf-addon) |
 | `*.tpl.php` | `template/stats/` | Templates `standard`, `bigsymbol`, `komplett`, `yellow` |
 | `cfg.txt` | `config/stats/` | Größe des Fensters |
 | `<Liga>.stats` | `config/stats/` | Einstellungen je Liga (wird im Admin erstellt) |
@@ -49,7 +49,7 @@ Modus (HTML/PDF), Template, Platzhalter für nicht gespielte Partien (`tordummy`
 - Sicherheit: Teamnamen, Notizen und Spielbericht-Adressen werden maskiert, die Ligaangabe wird geprüft, die `.stats`-Datei wird nur für vorhandene Ligen geschrieben
 - Der PDF-Link in der HTML-Ansicht funktioniert wieder (`stats.php?...&pdf=1`)
 - Neue, responsive Templates mit hellem und dunklem Farbschema, Popup-Link ohne JavaScript-Zwang
-- PDF mit UTF-8 (Umlaute), PDF-Bibliothek lädt sich selbst, ohne die `classlib/ini.php` zu ersetzen
+- PDF mit UTF-8 (Umlaute), die PDF-Bibliothek wird vom Addon selbst geladen, ohne die `classlib/ini.php` zu ersetzen; sie ist identisch mit der des PDF-Addons
 
 ## English
 
@@ -73,4 +73,4 @@ Existing `.stats` files and templates of version 1.x keep working. Custom templa
 
 ### Credits
 
-Original addon by HT and Horten, PDF code by Torsten Hofmann, PDF library [R&OS pdf-php](https://github.com/rospdf/pdf-php), update by Henshingly. License: the addon is licensed under GPL-2.0-or-later (see `LICENSE`), the PDF library under MIT (`lib/rospdf/LICENSE`).
+Original addon by HT and Horten, PDF code by Torsten Hofmann, PDF library [R&OS pdf-php](https://github.com/rospdf/pdf-php), update by Henshingly. License: the addon is licensed under GPL-2.0-or-later (see `LICENSE`), the PDF library under MIT (`addon/classlib/classes/pdf/LICENSE`).
