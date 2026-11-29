@@ -101,6 +101,8 @@ foreach ($tv_data['leagues'] as $league) {
         $template->setVariable('GastKurz', tvH($game['gastKurz']));
         $template->setVariable('Tore', tvH($game['tore']));
         $template->setVariable('SpielEnde', tvH($game['ende']));
+        $template->setVariable('KlasseHeim', $game['win'] === 'h' ? 'win' : '');
+        $template->setVariable('KlasseGast', $game['win'] === 'g' ? 'win' : '');
         foreach ($game['high'] as $name => $value) {
             $template->setVariable($name, tvH($value));
         }
@@ -155,6 +157,18 @@ foreach ($tv_lines as [$label, $block, $swap]) {
     ]);
 }
 $template->setVariable('Statistik', $tv_stat . "      </table>");
+
+// balance bar (wins of team a / draws / wins of team b)
+$tv_total = $tv_sum['total'];
+$tv_games = max(1, (int)$tv_total['spiele']);
+$template->setVariable('SiegeA', (string)$tv_total['s']);
+$template->setVariable('Unentschieden', (string)$tv_total['u']);
+$template->setVariable('SiegeB', (string)$tv_total['n']);
+$template->setVariable('ProzentA', (string)round($tv_total['s'] / $tv_games * 100, 1));
+$template->setVariable('ProzentU', (string)round($tv_total['u'] / $tv_games * 100, 1));
+$template->setVariable('ProzentB', (string)round($tv_total['n'] / $tv_games * 100, 1));
+$template->setVariable('ToreA', (string)$tv_total['p']);
+$template->setVariable('ToreB', (string)$tv_total['m']);
 
 $tv_pdf = '&nbsp;';
 if ((string)($tv_cfg['pdf_verlinken'] ?? '0') === '1') {

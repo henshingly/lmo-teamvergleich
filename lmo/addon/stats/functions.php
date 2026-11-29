@@ -276,6 +276,7 @@ function tvCollect(array $ligen, string $a, string $b, array $cfg, string $dirli
                 'report' => tvSafeUrl($partie->reportUrl),
                 'note' => trim((string)$partie->notiz),
                 'high' => [],
+                'win' => $score['played'] ? ($score['h'] > $score['g'] ? 'h' : ($score['h'] < $score['g'] ? 'g' : '')) : '',
             ];
             // highest wins (home game of team a / team b at home in the return game)
             $diff = $score['h'] - $score['g'];
