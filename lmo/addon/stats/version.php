@@ -1,48 +1,27 @@
 <?php
-require_once(dirname(__FILE__) . '/../../init.php');
-require_once(PATH_TO_ADDONDIR . "/stats/ini.php");
-$Path = PATH_TO_ADDONDIR;
+
+require_once __DIR__ . '/../../init.php';
+require_once PATH_TO_ADDONDIR . '/stats/ini.php';
+require_once PATH_TO_ADDONDIR . '/stats/functions.php';
 ?>
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
-<HTML>
-<HEAD>
-<Title>Version</Title>
-</HEAD>
-<BODY>
-<p align='center' style='font-family:Verdana,arial,helvetica;font-size:10pt'>
-<table border= '0' cellspacing='0' align='center'>
-<tr>
-<td style='font-size=10pt;background-color=#EEEEEE;border-right-style:solid;border-left-style:solid;border-top-style:solid;border-bottom-style:solid;border-width:1px;border-color:#000000'; align='center'><B>Version Control</B><small><BR>
-<?PHP echo TEAM_VERGLEICH;?> <?PHP echo VERSIONA;?></small></td>
-</td>
-</tR>
-<tr>
-<td style='font-size=10pt;background-color=#FFFFFF;border-left-style:solid;border-right-style:solid;border-width:1px;border-color:#000000'; align='left'>
-<table border= '0' cellspacing='0' align='center'>
-<tr>
-  <td colspan=4 style='font-size=10pt;background-color=#FFFFFF;border-bottom-style:solid;border-width:1px;border-color:#000000'>&nbsp;<b>Settings</b></td>
-</tr>
-<tr>
-  <td width='30'>&nbsp</td>
-  <td width='200'>Installed Version</td>
-  <td width='30'>=</td>
-  <td width='300'><?PHP echo VERSION;?></td>
-</tr>
-<tr>
-  <td>&nbsp</td>
-  <td>Installed in</td>
-  <td>=</td>
-  <td><small><?PHP echo $Path;?></small></td>
-</tr>
-<tr>
-  <td>&nbsp</td>
-  <td>&nbsp</td>
-  <td>&nbsp</td>
-  <td>&nbsp</td>
-</tr>
-<tr>
-  <td colspan=4 style='font-size=10pt;background-color=#FFFFFF;border-bottom-style:solid;border-width:1px;border-color:#000000'>&nbsp;</td>
-</tr>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Version</title>
+<style>
+body { font-family: Verdana, Arial, sans-serif; font-size: 10pt; margin: 2em; }
+table { border-collapse: collapse; margin: 0 auto; }
+th, td { border: 1px solid #000; padding: .4em .8em; text-align: left; }
+th { background: #eee; }
+</style>
+</head>
+<body>
+<table>
+  <tr><th colspan="2">Version Control<br><small><?php echo TEAM_VERGLEICH; ?> <?php echo VERSIONA; ?></small></th></tr>
+  <tr><td>Installed version</td><td><?php echo tvH(VERSION); ?></td></tr>
+  <tr><td>Installed in</td><td><small><?php echo tvH(PATH_TO_ADDONDIR . '/stats'); ?></small></td></tr>
 </table>
-</BODY>
-</HTML>
+</body>
+</html>

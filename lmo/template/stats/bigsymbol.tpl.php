@@ -1,142 +1,130 @@
-<style type="text/css">
-body   {
-	background: #c0c0c0;
-  font-family: Verdana, Geneva, Arial, Helvetica, sans-serif;
-  font-size: 10px;
-  scrollbar-face-color: #CED9F9;
-  scrollbar-highlight-color: #66CCFF;
-  scrollbar-3dlight-color: #969696;
-  scrollbar-darkshadow-color: #000099;
-  scrollbar-shadow-color: #0000CC;
-  scrollbar-arrow-color: #ffffff;
-  scrollbar-track-color: #DDDDDD;
+<!DOCTYPE html>
+<html lang="<!--Lang-->">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><!--Text--> <!--Teama--> - <!--Teamb--></title>
+<style>
+:root {
+  --bg: #ced9f9;
+  --fg: #111;
+  --title-bg: #6666ff;
+  --title-fg: #fff;
+  --row-head: #fff;
+  --row: #eee;
+  --link: #0000cc;
+  --border: #fff;
 }
-p {
-  font-family: Verdana, Geneva, Arial, Helvetica, sans-serif;
-  font-size: 10px;
-}
-h1 {
-  background: #CED9F9;
-  color: black;
-  font-size: 11px;
-}
-a:hover {
-  font-style: none;
-  bgcolor: blue;
-  color: white;
-}
-a:link {
-  text-decoration: none;
-  color: blue;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1d2230;
+    --fg: #e8e8ee;
+    --title-bg: #3b4a8a;
+    --title-fg: #fff;
+    --row-head: #2b3145;
+    --row: #242a3b;
+    --link: #8fb4ff;
+    --border: #3a4258;
   }
-
-a:visited {
-  text-decoration: none;
-  color: blue;
 }
-
-a span.popup, a:link span.popup{
-  display: none;
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Verdana, Geneva, Arial, Helvetica, sans-serif;
+  font-size: 13px;
 }
-
-a:hover span.popup{
+table { border-collapse: collapse; width: 100%; color: var(--fg); }
+td, th { padding: 3px 6px; vertical-align: middle; font-size: 12px; }
+tr { border: 1px solid var(--border); }
+img { vertical-align: middle; max-width: 100%; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a span.popup { display: none; }
+a:hover span.popup {
   display: inline;
-  font-size:100%;
   position: absolute;
-  background: white repeat;
-  width: 10em;
+  width: 14em;
   margin: 1.5em 0 0 -4em;
-  padding: 0.2em;
+  padding: .4em;
+  background: var(--row-head);
+  color: var(--fg);
+  border: 1px solid var(--title-bg);
   z-index: 999;
-  white-space:normal;
-  text-decoration:none !important;
-  text-align:center;
-  border: 1px solid #ffffff;
-}
-
-table {
-  background-color: #3399ff;
-  color: black;
-}
-td, th {
-   font-size: 12px;
-   vertical-align: middle;
-}
-tr {
-  border: 1px solid #ffffff;
+  white-space: normal;
+  text-align: center;
+  text-decoration: none;
 }
 .vTitle {
-  font-size: 12px;
-  line-height: 18px;
-  color: white;
+  padding: 4px 6px;
+  font-size: 13px;
   font-weight: bold;
-  background-color: #0033cc;
-  white-space:nowrap;
+  color: var(--title-fg);
+  background: var(--title-bg);
+  text-align: center;
 }
-
-.vZeilenklasse {
-  background-color:#33ccff;
-}
-.Zeilenklasse {
-  background-color:#ffffff;
-}
-.vFooter {
-  font-size:9px;
-}
+.vRow { background: var(--title-bg); }
+.vZeilenklasse { background: var(--row-head); }
+.Zeilenklasse { background: var(--row); }
+.vFooter { font-size: 10px; }
+.tv-head th { font-size: 13px; }
+.tv-gap { height: 10px; }
 </style>
-<table width="100%" >
+</head>
+<body>
+<table>
   <tr>
-    <td class="vTitle" align="center" colspan="5">
-      <p><b><font size=3><!--Text1--></font></b></p>
-    </td>
+    <td class="vTitle" colspan="5"><!--Text1--></td>
   </tr>
-  <tr>
-    <th align="right"><!--Teama--></th><th><!--IconHeimBig--></th><th><!--Text2--></th><th><!--IconGastBig--></th><th align="left"><!--Teamb--></th>
+  <tr class="tv-head">
+    <th style="text-align:right"><!--Teama--></th><th><!--IconHeimBig--></th><th><!--Text2--></th><th><!--IconGastBig--></th><th style="text-align:left"><!--Teamb--></th>
   </tr>
   <tr>
     <td colspan="5">
       <!--Statistik-->
       <br>
-      <table cellspacing="2" align="center">
-        <tr class="vTitle">
-          <td align="center" colspan="3">H&ouml;chste Siege</td>
+      <table style="width:auto;margin:0 auto">
+        <tr>
+          <td class="vTitle" colspan="3">H&ouml;chste Siege</td>
         </tr>
         <tr class="vZeilenklasse">
-          <td ><b>Mannschaft</b></td>
-          <td align="center"><b>&nbsp;H&ouml;chster Heimsieg&nbsp;</b></td>
-          <td align="center"><b>&nbsp;H&ouml;chster Ausw&auml;rtssieg</b></td>
+          <td><b>Mannschaft</b></td>
+          <td style="text-align:center"><b>&nbsp;H&ouml;chster Heimsieg&nbsp;</b></td>
+          <td style="text-align:center"><b>&nbsp;H&ouml;chster Ausw&auml;rtssieg</b></td>
         </tr>
         <tr class="Zeilenklasse">
           <td><!--Teama--></td>
-          <td align="center"><!--HeimsiegA--></td>
-          <td align="center"><!--GastsiegA--></td>
+          <td style="text-align:center"><!--HeimsiegA--></td>
+          <td style="text-align:center"><!--GastsiegA--></td>
         </tr>
         <tr class="Zeilenklasse">
           <td><!--Teamb--></td>
-          <td align="center"><!--HeimsiegB--></td>
-          <td align="center"><!--GastsiegB--></td>
+          <td style="text-align:center"><!--HeimsiegB--></td>
+          <td style="text-align:center"><!--GastsiegB--></td>
         </tr>
       </table>
       <br>
       <!-- BEGIN Liga -->
-	  <table width=80% align="center">
+      <table style="width:80%%;margin:0 auto">
         <tr>
-          <td  class="vTitle" align="center" colspan=7><!--Liganame--></td>
+          <td class="vTitle"><!--Liganame--></td>
         </tr>
         <tr>
           <td>
-            <table width=100%  cellspacing="0"  cellpadding="2">
-            <!-- BEGIN Inhalt -->
+            <table>
+              <!-- BEGIN Inhalt -->
               <tr class="Zeilenklasse">
                 <td><!--Datum--> <!--Uhr--></td>
-                <td align="right"><!--Heim--></td>
-                <td align="center">&nbsp;&nbsp;-&nbsp;&nbsp;</td>
-                <td  align="left"><!--Gast--></td>
+                <td style="text-align:right"><!--Heim--></td>
+                <td style="text-align:center">&nbsp;-&nbsp;</td>
+                <td style="text-align:left"><!--Gast--></td>
                 <td><!--Tore--></td>
                 <td><!--Spielbericht--></td>
                 <td><!--Notiz--></td>
               </tr>
-            <!-- END Inhalt -->
+              <!-- END Inhalt -->
             </table>
           </td>
         </tr>
@@ -144,11 +132,12 @@ tr {
       <!-- END Liga -->
     </td>
   </tr>
-  <br>
 </table>
-<table  width="100%">
+<table>
   <tr>
-    <td width="40%" class="vFooter"><!--Pdf--></td>
-    <td width="60%" class="vFooter"><br><!--VERSION--><br><!--VERSIONa--><br><!--SPRACHE--><br><!--Dauer--></td>
+    <td style="width:40%%" class="vFooter"><!--Pdf--></td>
+    <td style="width:60%%" class="vFooter"><!--VERSION--><br><!--VERSIONa--><br><!--SPRACHE--><br><!--Dauer--></td>
   </tr>
 </table>
+</body>
+</html>

@@ -1,8 +1,8 @@
 <?php
 
 // include_once 'Cpdf.php'; Version 0.12.67
-// Relative Pfade führten zu Problemen. 01.08.2017 Henshingly
-include_once (PATH_TO_ADDONDIR.'/classlib/classes/pdf/Cpdf.php');
+// Relative Pfade führten zu Problemen. 01.08.2017 Henshingly; 2026: __DIR__ statt fester Pfad (Addon-Ordner stats/lib/rospdf)
+include_once (__DIR__ . '/Cpdf.php');
 
 /*
  * draw all lines to ezTable output

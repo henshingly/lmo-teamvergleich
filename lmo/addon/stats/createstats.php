@@ -1,133 +1,173 @@
 <?php
 
-require (__DIR__ . '/../../init.php');
-require_once (PATH_TO_ADDONDIR . '/classlib/ini.php');
+/**
+ * Team comparison addon: admin page to create the ".stats" configuration of a league.
+ * Included by lmo-adminmain.php (todo=stats).
+ */
 
-// Ligenarchiv
-$dir = dir(PATH_TO_LMO . '/' . $dirliga . '/archiv');
-$verzarch = '';
-while (FALSE !== ($entry = $dir->read())) {
-    if (is_dir(PATH_TO_LMO . '/' . $dirliga . '/archiv/' . $entry) && substr($entry, 0, 1) != '.')
-        $verzarch .= '<option>' . 'archiv/' . $entry . '</option>';
-}
+require_once __DIR__ . '/../../init.php';
+require_once PATH_TO_ADDONDIR . '/stats/functions.php';
 
-// Ligen
-$dir = PATH_TO_LMO . '/' . $dirliga;
-$scanned = array_diff(scandir($dir), array('..', '.'));
-$verz = "";
-foreach ($scanned as $scan) {
-    $pathinfo = pathinfo($scan);
-    if (isset($pathinfo["extension"]) && $pathinfo["extension"] == "l98") {
-        $file = $pathinfo["filename"];
-        $verz .= "<option>" . $file . "</option>";
+$tvBase = PATH_TO_LMO . '/' . $dirliga;
+
+// league archive folders
+$tvArchiveOptions = '';
+if (is_dir($tvBase . '/archiv')) {
+    foreach (scandir($tvBase . '/archiv') ?: [] as $entry) {
+        if ($entry[0] !== '.' && is_dir($tvBase . '/archiv/' . $entry)) {
+            $tvArchiveOptions .= '<option>' . tvH('archiv/' . $entry) . '</option>';
+        }
     }
 }
 
-// Templates für Statistik-Addon lesen
-$dir = PATH_TO_TEMPLATEDIR . "/stats/";
-$scanned = array_diff(scandir($dir), array('..', '.'));
-$template_options = "";
-
-foreach ($scanned as $scan) {
-    $pathinfo = pathinfo($scan);
-    if ($pathinfo["extension"] == "php") {
-        $template = substr($pathinfo["filename"], 0, stripos($pathinfo["filename"], '.'));
-        $template_options .= '<option>' . $template . '</option>';
+// leagues
+$tvLeagues = [];
+foreach (scandir($tvBase) ?: [] as $entry) {
+    if (is_file($tvBase . '/' . $entry) && strtolower(pathinfo($entry, PATHINFO_EXTENSION)) === 'l98') {
+        $tvLeagues[] = pathinfo($entry, PATHINFO_FILENAME);
     }
 }
+$tvLeagueOptions = '';
+foreach ($tvLeagues as $tvLeague) {
+    $tvLeagueOptions .= '<option>' . tvH($tvLeague) . '</option>';
+}
 
-isset($_POST['createstats']) ? $createstats = True : $createstats = FALSE;
+// templates
+$tvTemplates = [];
+foreach (glob(PATH_TO_TEMPLATEDIR . '/stats/*.tpl.php') ?: [] as $tvTemplateFile) {
+    $tvTemplates[] = basename($tvTemplateFile, '.tpl.php');
+}
+$tvTemplateOptions = '';
+foreach ($tvTemplates as $tvTemplate) {
+    $tvTemplateOptions .= '<option>' . tvH($tvTemplate) . '</option>';
+}
 
-if ($createstats == FALSE) { ?>
-<form action="<?php echo $_SERVER['PHP_SELF']?>?action=admin&todo=stats" method="post">
+/**
+ * Creates the ".stats" file.
+ *
+ * @return string name of the league or an empty string on errors
+ */
+function tvWriteStats(array $post, array $leagues, array $templates, string $base): string
+{
+    global $dirliga;
+
+    $liganame = (string)($post['liganame'] ?? '');
+    if (!in_array($liganame, $leagues, true)) {
+        return '';
+    }
+    $archive = trim((string)($post['archiv'] ?? ''));
+    if ($archive !== '' && (strpos($archive, '..') !== false || !is_dir($base . '/' . $archive))) {
+        $archive = '';
+    }
+    $template = (string)($post['template'] ?? '');
+    if (!in_array($template, $templates, true)) {
+        $template = 'standard';
+    }
+    $text = static function (string $key, string $default = '') use ($post): string {
+        $value = preg_replace('/[\x00-\x1F"]/u', '', (string)($post[$key] ?? $default));
+        return trim((string)$value);
+    };
+    $symbol = static function (string $key, string $default) use ($post): string {
+        $value = basename((string)($post[$key] ?? $default));
+        return preg_match('/^[A-Za-z0-9._\-]+$/', $value) ? $value : $default;
+    };
+    $flag = static function (string $key) use ($post): int {
+        return (string)($post[$key] ?? '0') === '1' ? 1 : 0;
+    };
+    $number = static function (string $key) use ($post): string {
+        $value = trim((string)($post[$key] ?? ''));
+        return ctype_digit($value) ? $value : '';
+    };
+
+    $lines = [
+        '[config]',
+        'modus=' . ((string)($post['modus'] ?? '1') === '2' ? 2 : 1),
+        'template="' . $template . '"',
+        'tordummy="' . $text('tordummy', '_') . '"',
+        'www="' . $text('www') . '"',
+        'bild="' . $symbol('bild', 'logo.png') . '"',
+        'spieltageminus=' . $number('spieltageminus'),
+        'spieltageplus=' . $number('spieltageplus'),
+        'pdf_verlinken=' . $flag('pdf_verlinken'),
+        'notizen_verlinken=' . $flag('notizen_verlinken'),
+        'spielberichte_verlinken=' . $flag('spielberichte_verlinken'),
+        'pdf_symbol="' . $symbol('pdf_symbol', 'pdf.svg') . '"',
+        'note_symbol="' . $symbol('note_symbol', 'note.svg') . '"',
+        'gamereport_symbol="' . $symbol('gamereport_symbol', 'gamereport.svg') . '"',
+        '',
+        '[Viewer Ligen]',
+        'liga1=' . $liganame . '.l98',
+    ];
+
+    if ($archive !== '') {
+        $found = [];
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($base . '/' . $archive, FilesystemIterator::SKIP_DOTS)
+        );
+        foreach ($iterator as $item) {
+            if ($item->isFile() && strtolower($item->getExtension()) === 'l98') {
+                $found[] = $archive . substr($item->getPathname(), strlen($base . '/' . $archive));
+            }
+        }
+        if ((string)($post['sortdirection'] ?? 'desc') === 'asc') {
+            sort($found);
+        } else {
+            rsort($found);
+        }
+        $i = 1;
+        foreach ($found as $path) {
+            $i++;
+            $lines[] = 'liga' . $i . '=' . str_replace('\\', '/', $path);
+        }
+    }
+
+    $dir = PATH_TO_CONFIGDIR . '/stats';
+    if (!is_dir($dir)) {
+        mkdir($dir, 0755, true);
+    }
+    $result = file_put_contents($dir . '/' . $liganame . '.stats', implode("\r\n", $lines) . "\r\n", LOCK_EX);
+    return $result === false ? '' : $liganame;
+}
+
+$tvAction = tvH($_SERVER['PHP_SELF']) . '?action=admin&amp;todo=stats';
+
+if (!isset($_POST['createstats'])) {
+    ?>
+<form action="<?php echo $tvAction; ?>" method="post">
 <table>
-  <tr><td align="center" colspan="2"><h1><?php echo $text['stats'][200];?></h1></td></tr>
-  <tr><td align="center" colspan="2"><h3><?php echo $text['stats'][201]?></h3></td></tr>
-  <tr><td align="right"><?php echo $text['stats'][202]?>:&nbsp;</td><td><select name="liganame"><?php echo $verz ?></select></td></tr>
-  <tr><td align="right"><?php echo $text['stats'][203]?>:&nbsp;</td><td><select name="archiv"><?php echo $verzarch ?></select></td></tr>
-  <tr><td align="right"><?php echo $text['stats'][204]?>:&nbsp;</td><td><input type="radio" name="sortdirection" value="asc"> <?php echo $text['stats'][205]?>&nbsp;&nbsp;<input type="radio" name="sortdirection" value="desc" checked> <?php echo $text['stats'][206]?></td></tr>
-  <tr><td coslpan="2">&nbsp;</td><tr>
-  <tr><td align="center" colspan="2"><h3><?php echo $text['stats'][207]?></h3></td></tr>
-  <tr><td align="right"><?php echo $text['stats'][208]?>:&nbsp;</td><td><input type="radio" name="modus" value="1" checked> <?php echo $text['stats'][209]?>&nbsp;&nbsp;<input type="radio" name="modus" value="2"> <?php echo $text['stats'][210]?></td></tr>
-  <tr><td align="right"><?php echo $text['stats'][211]?>:&nbsp;</td><td><select name="template"><?php echo $template_options ?></select></td></tr>
-  <tr><td align="right"><?php echo $text['stats'][212]?>:&nbsp;</td><td><input type="text" name="tordummy" value="_"></td></tr>
-  <tr><td align="right"><?php echo $text['stats'][213]?>:&nbsp;</td><td><input type="text" name="www" value="<?php echo $_SERVER['HTTP_HOST']; ?>"></td></tr>
-  <tr><td align="right"><?php echo $text['stats'][214]?>:&nbsp;</td><td><input type="text" name="bild" value="logo.png"></td></tr>
-  <tr><td align="right"><?php echo $text['stats'][215]?>:&nbsp;</td><td><input type="text" name="spieltageminus"></td></tr>
-  <tr><td align="right"><?php echo $text['stats'][216]?>:&nbsp;</td><td><input type="text" name="spieltageplus"></td></tr>
-  <tr><td align="right"><?php echo $text['stats'][217]?>:&nbsp;</td><td><input type="radio" name="pdf_verlinken" value="1"> <?php echo $text[181]?>&nbsp;&nbsp;<input type="radio" name="pdf_verlinken" value="0" checked> <?php echo $text[182]?></td></tr>
-  <tr><td align="right"><?php echo $text['stats'][218]?>:&nbsp;</td><td><input type="radio" name="notizen_verlinken" value="1"> <?php echo $text[181]?>&nbsp;&nbsp;<input type="radio" name="notizen_verlinken" value="0" checked> <?php echo $text[182]?></td></tr>
-  <tr><td align="right"><?php echo $text['stats'][219]?>:&nbsp;</td><td><input type="radio" name="spielberichte_verlinken" value="1"> <?php echo $text[181]?>&nbsp;&nbsp;<input type="radio" name="spielberichte_verlinken" value="0" checked> <?php echo $text[182]?></td></tr>
-  <tr><td align="right"><?php echo $text['stats'][220]?>:&nbsp;</td><td><input type="text" name="pdf_symbol" value="pdf.svg"></td></tr>
-  <tr><td align="right"><?php echo $text['stats'][221]?>:&nbsp;</td><td><input type="text" name="note_symbol" value="note.svg"></td></tr>
-  <tr><td align="right"><?php echo $text['stats'][222]?>:&nbsp;</td><td><input type="text" name="gamereport_symbol" value="gamereport.svg"></td></tr>
+  <tr><td align="center" colspan="2"><h1><?php echo tvH($text['stats'][200]); ?></h1></td></tr>
+  <tr><td align="center" colspan="2"><h3><?php echo tvH($text['stats'][201]); ?></h3></td></tr>
+  <tr><td align="right"><?php echo tvH($text['stats'][202]); ?>:&nbsp;</td><td><select name="liganame"><?php echo $tvLeagueOptions; ?></select></td></tr>
+  <tr><td align="right"><?php echo tvH($text['stats'][203]); ?>:&nbsp;</td><td><select name="archiv"><option value=""></option><?php echo $tvArchiveOptions; ?></select></td></tr>
+  <tr><td align="right"><?php echo tvH($text['stats'][204]); ?>:&nbsp;</td><td><input type="radio" name="sortdirection" value="asc"> <?php echo tvH($text['stats'][205]); ?>&nbsp;&nbsp;<input type="radio" name="sortdirection" value="desc" checked> <?php echo tvH($text['stats'][206]); ?></td></tr>
+  <tr><td colspan="2">&nbsp;</td></tr>
+  <tr><td align="center" colspan="2"><h3><?php echo tvH($text['stats'][207]); ?></h3></td></tr>
+  <tr><td align="right"><?php echo tvH($text['stats'][208]); ?>:&nbsp;</td><td><input type="radio" name="modus" value="1" checked> <?php echo tvH($text['stats'][209]); ?>&nbsp;&nbsp;<input type="radio" name="modus" value="2"> <?php echo tvH($text['stats'][210]); ?></td></tr>
+  <tr><td align="right"><?php echo tvH($text['stats'][211]); ?>:&nbsp;</td><td><select name="template"><?php echo $tvTemplateOptions; ?></select></td></tr>
+  <tr><td align="right"><?php echo tvH($text['stats'][212]); ?>:&nbsp;</td><td><input type="text" name="tordummy" value="_"></td></tr>
+  <tr><td align="right"><?php echo tvH($text['stats'][213]); ?>:&nbsp;</td><td><input type="text" name="www" value="<?php echo tvH($_SERVER['HTTP_HOST'] ?? ''); ?>"></td></tr>
+  <tr><td align="right"><?php echo tvH($text['stats'][214]); ?>:&nbsp;</td><td><input type="text" name="bild" value="logo.png"></td></tr>
+  <tr><td align="right"><?php echo tvH($text['stats'][215]); ?>:&nbsp;</td><td><input type="text" name="spieltageminus" inputmode="numeric" pattern="[0-9]*"></td></tr>
+  <tr><td align="right"><?php echo tvH($text['stats'][216]); ?>:&nbsp;</td><td><input type="text" name="spieltageplus" inputmode="numeric" pattern="[0-9]*"></td></tr>
+<?php
+    foreach (['pdf_verlinken' => 217, 'notizen_verlinken' => 218, 'spielberichte_verlinken' => 219] as $tvName => $tvKey) { ?>
+  <tr><td align="right"><?php echo tvH($text['stats'][$tvKey]); ?>:&nbsp;</td><td><input type="radio" name="<?php echo $tvName; ?>" value="1"> <?php echo tvH($text[181]); ?>&nbsp;&nbsp;<input type="radio" name="<?php echo $tvName; ?>" value="0" checked> <?php echo tvH($text[182]); ?></td></tr>
+<?php
+    } ?>
+  <tr><td align="right"><?php echo tvH($text['stats'][220]); ?>:&nbsp;</td><td><input type="text" name="pdf_symbol" value="pdf.svg"></td></tr>
+  <tr><td align="right"><?php echo tvH($text['stats'][221]); ?>:&nbsp;</td><td><input type="text" name="note_symbol" value="note.svg"></td></tr>
+  <tr><td align="right"><?php echo tvH($text['stats'][222]); ?>:&nbsp;</td><td><input type="text" name="gamereport_symbol" value="gamereport.svg"></td></tr>
 </table>
 <input type="hidden" name="createstats" value="1">
-<input type="submit" value="<?php echo $text['stats'][227]?>">
+<input type="submit" value="<?php echo tvH($text['stats'][227]); ?>">
 </form><br><br>
 <?php
-}
-if ($createstats == True) {
-    $archiv = htmlspecialchars($_POST['archiv']);
-    $liganame = htmlspecialchars($_POST['liganame']);
-    $i = 1;
-    $stats = fopen(PATH_TO_CONFIGDIR . '/stats/' . $liganame . '.stats', "wb");
-    fputs($stats, "[config]\r\n");
-    fputs($stats, "modus=" . htmlspecialchars($_POST['modus']) . "\r\n");
-    fputs($stats, "template=" . htmlspecialchars($_POST["template"]) . "\r\n");
-    fputs($stats, "tordummy=" . htmlspecialchars($_POST['tordummy']) . "\r\n");
-    fputs($stats, "www=" . htmlspecialchars($_POST['www']) . "\r\n");
-    fputs($stats, "bild=" . htmlspecialchars($_POST['bild']) . "\r\n");
-    fputs($stats, "spieltageminus=" . htmlspecialchars($_POST['spieltageminus']) . "\r\n");
-    fputs($stats, "spieltageplus=" . htmlspecialchars($_POST['spieltageplus']) . "\r\n");
-    fputs($stats, "pdf_verlinken=" . htmlspecialchars($_POST['pdf_verlinken']) . "\r\n");
-    fputs($stats, "notizen_verlinken=" . htmlspecialchars($_POST['notizen_verlinken']) . "\r\n");
-    fputs($stats, "spielberichte_verlinken=" . htmlspecialchars($_POST['spielberichte_verlinken']) . "\r\n");
-    fputs($stats, "pdf_symbol=" . htmlspecialchars($_POST['pdf_symbol']) . "\r\n");
-    fputs($stats, "note_symbol=" . htmlspecialchars($_POST['note_symbol']) . "\r\n");
-    fputs($stats, "gamereport_symbol=" . htmlspecialchars($_POST['gamereport_symbol']) . "\r\n");
-    fputs($stats, "\r\n");
-    fputs($stats, "[Viewer Ligen]\r\n");
-    fputs($stats, "liga" . $i . "=" . $liganame . ".l98\r\n");
-
-    $ligendir = scan(PATH_TO_LMO . '/' . $dirliga . $archiv);
-
-    if ($_POST['sortdirection'] == 'asc') {
-        sort($ligendir);
+} else {
+    $tvName = tvWriteStats($_POST, $tvLeagues, $tvTemplates, $tvBase);
+    if ($tvName !== '') {
+        echo '<br><br>' . tvH($tvName . $text['stats'][225]);
     } else {
-        rsort($ligendir);
-    }
-
-    foreach ($ligendir as $ligadir) {
-        $pathinfo = pathinfo(substr($ligadir, strrpos($ligadir, '/') + 1, strlen($ligadir)));
-        if (isset($pathinfo["extension"])) {
-            $extension = $pathinfo["extension"];
-            if ($extension == "l98") {
-                $i++;
-                fputs($stats, "liga" . $i . "=" . $archiv . $ligadir . "\r\n");
-            }
-        }
-    }
-    $createstats = FALSE;
-    echo "<br><br>" . $liganame . $text['stats'][225]; ?><br><input type="submit" onclick="location.href='<?php echo $_SERVER['REQUEST_URI']; ?>'" value="<?php echo $text[562]; ?>"><br><br><?php
+        echo '<br><br>' . tvH($text['stats'][15]);
+    } ?><br><input type="button" onclick="location.href='<?php echo $tvAction; ?>'" value="<?php echo tvH($text[562]); ?>"><br><br>
+<?php
 }
-
-function scan($folder) {
-    /* eigene Funktion, get_dir() aus lmo-functions.php ruft sich nicht selbst auf */
-    global $out, $archiv;
-
-    if ($content = opendir($folder)){
-        while(FALSE !== ($file = readdir($content))){
-            if (is_dir("$folder/$file") && $file != "." && $file != ".."){
-                scan("$folder/$file");
-            } elseif ($file != "." && $file != ".."){
-                $verz = substr($folder, strrpos($folder, $archiv) + strlen($archiv), strlen($folder));
-                $out[] = "$verz/$file";
-            }
-        }
-        closedir($content);
-    }
-    return $out;
-}
-$file = "";
-?>

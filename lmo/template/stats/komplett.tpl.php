@@ -1,11 +1,20 @@
-<html>
+<!DOCTYPE html>
+<html lang="<!--Lang-->">
 <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title><!--Teama--> vs. <!--Teamb--></title>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=0.5,user-scalable=yes" />
-<link rel="stylesheet" href="style.css" type="text/css" media="screen" />
-<link rel="stylesheet" href="//cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"	type="text/css" media="screen" />
-<link rel="stylesheet" href="//fonts.googleapis.com/icon?family=Material+Icons" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+<style>
+.tv-table { width: 95%; margin: 0 auto 1rem; border-collapse: collapse; }
+.tv-table td { padding: 3px 6px; }
+.vTitle { font-weight: bold; color: #fff; background: #0d6efd; text-align: center; }
+.vZeilenklasse { background: var(--bs-tertiary-bg, #f8f9fa); }
+.Zeilenklasse { background: var(--bs-secondary-bg, #e9ecef); }
+.vFooter { font-size: 10px; }
+a span.popup { display: none; }
+a:hover span.popup { display: inline; position: absolute; width: 14em; padding: .4em; background: var(--bs-body-bg, #fff); border: 1px solid #0d6efd; z-index: 999; white-space: normal; }
+</style>
 </head>
 <body>
 <div class="container">
@@ -53,13 +62,11 @@
     <div class="col-8 text-end"><!--VERSION--><br><!--VERSIONa--><br><!--SPRACHE--><br><!--Dauer--></div>
   </div>
 </div>
-<script type="text/javascript" src="//code.jquery.com/jquery.min.js"></script>
-<script type="text/javascript" src="//cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script type='text/javascript'>
-  var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-  var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-    return new bootstrap.Tooltip(tooltipTriggerEl)
-  })
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (element) {
+    new bootstrap.Tooltip(element);
+  });
 </script>
 </body>
 </html>

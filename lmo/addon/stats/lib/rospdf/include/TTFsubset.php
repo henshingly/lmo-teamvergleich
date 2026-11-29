@@ -19,7 +19,7 @@
 
 //include_once 'TTF.php';
 // Relative Pfade führten zu Problemen. 01.08.2017 Henshingly
-include_once (PATH_TO_ADDONDIR.'/classlib/classes/pdf/include/TTF.php');
+include_once (__DIR__ . '/TTF.php');
 
 class TTFsubset
 {

@@ -1,0 +1,76 @@
+# Teamvergleich (Team comparison)
+
+[![GitHub release](https://img.shields.io/github/release/henshingly/lmo-teamvergleich?include_prereleases=&sort=semver&color=blue)](https://github.com/henshingly/lmo-teamvergleich/releases/)
+[![download-badge](https://img.shields.io/github/downloads/henshingly/lmo-teamvergleich/total.svg?style=flat-square "Download status")](https://github.com/henshingly/lmo-teamvergleich/releases/latest "Download status")
+[![Donate](https://img.shields.io/badge/-Buy%20me%20a%20coffee-brown.svg)](https://paypal.me/LMOforum)
+
+## Deutsch
+
+Das Addon **Teamvergleich** zeigt bei jeder Partie ein kleines Symbol. Ein Klick öffnet ein Fenster mit den bisherigen Begegnungen der beiden Mannschaften (auch aus dem Ligenarchiv), der Tabellenposition, den nächsten Spielen und einer Gesamtbilanz. Die Ausgabe gibt es als HTML-Seite oder als PDF.
+
+Ursprünglich von HT (2004), jetzt für PHP 8.2 bis 8.4 und den aktuellen [LMO](https://github.com/henshingly/lmo_php8) überarbeitet.
+
+### Systemvoraussetzung
+
+- [LMO](https://github.com/henshingly/lmo_php8) mit der Anbindung für das Addon (im Changelog unter "Teamvergleich-Addon"; der Kern aus dem Hauptzweig enthält sie, ältere Versionen nicht)
+- PHP 8.2 oder neuer
+- Für das PDF: PHP-Erweiterungen `mbstring` und `iconv`
+
+### Installation
+
+1. Kopiere den Inhalt des Ordners `lmo/` in das Hauptverzeichnis Deines LMO. Das Addon ersetzt **keine** Kerndateien mehr.
+2. Öffne im Adminbereich den Menüpunkt **Team Vergleich**, wähle die Liga, das Template und den Modus (HTML oder PDF) und erstelle die `.stats`-Datei.
+3. Aktiviere den Teamvergleich bei der Liga unter *Bearbeiten → Grundeinstellungen → Anzeigen/Darstellung → Verlinkungen → Team Vergleich*. Neue Ligen haben ihn bereits aktiv.
+
+Bereits vorhandene `.stats`-Dateien und Templates aus Version 1.x funktionieren weiter. Eigene Templates sollten als vollständige HTML-Seiten aufgebaut sein; zusätzlich steht der Platzhalter `<!--Lang-->` für den Sprachcode zur Verfügung.
+
+### Die Dateien
+
+| Datei | Ordner | Zweck |
+|---|---|---|
+| `stats.php` | `addon/stats/` | Aufruf des Fensters (`stats.php?a=<Team A>&b=<Team B>&c=<Liga>`) |
+| `stats_view.php`, `stats_viewp.php` | `addon/stats/` | Ausgabe als HTML und als PDF |
+| `functions.php` | `addon/stats/` | Gemeinsame Funktionen und Datenermittlung |
+| `createstats.php` | `addon/stats/` | Adminseite zum Erstellen der `.stats`-Datei |
+| `lmo-*.inc.php` | `addon/stats/` | Einbindung in Spielplan, Ergebnisse, KO-Runde und Tippspiel |
+| `lib/rospdf/` | `addon/stats/` | PDF-Bibliothek [R&OS pdf-php](https://github.com/rospdf/pdf-php) 0.12.67 |
+| `*.tpl.php` | `template/stats/` | Templates `standard`, `bigsymbol`, `komplett`, `yellow` |
+| `cfg.txt` | `config/stats/` | Größe des Fensters |
+| `<Liga>.stats` | `config/stats/` | Einstellungen je Liga (wird im Admin erstellt) |
+
+### Einstellungen je Liga
+
+Modus (HTML/PDF), Template, Platzhalter für nicht gespielte Partien (`tordummy`), Spieltage zurück/vor für die Anzeige der nächsten Spiele, Links zu PDF, Notizen und Spielberichten sowie die Symbole.
+
+### Änderungen gegenüber Version 1.6
+
+- PHP 8.2 bis 8.4: keine Fehler durch leere Zahlenwerte, nicht gesetzte Variablen und nicht deklarierte Eigenschaften; PSR-12, LF-Zeilenenden
+- Keine Kerndateien mehr im Paket: Die Anbindung ist im LMO selbst enthalten und nur aktiv, wenn das Addon vorhanden ist
+- Sicherheit: Teamnamen, Notizen und Spielbericht-Adressen werden maskiert, die Ligaangabe wird geprüft, die `.stats`-Datei wird nur für vorhandene Ligen geschrieben
+- Der PDF-Link in der HTML-Ansicht funktioniert wieder (`stats.php?...&pdf=1`)
+- Neue, responsive Templates mit hellem und dunklem Farbschema, Popup-Link ohne JavaScript-Zwang
+- PDF mit UTF-8 (Umlaute), PDF-Bibliothek lädt sich selbst, ohne die `classlib/ini.php` zu ersetzen
+
+## English
+
+The **Team comparison** addon adds a small symbol to every game. A click opens a window with the previous meetings of both teams (including the league archive), their table positions, upcoming games and an overall balance. The output is available as HTML page or as PDF.
+
+Originally by HT (2004), now updated for PHP 8.2 to 8.4 and the current [LMO](https://github.com/henshingly/lmo_php8).
+
+### Requirements
+
+- [LMO](https://github.com/henshingly/lmo_php8) with the addon hooks (see the changelog entry "Team comparison addon"; the core on the main branch contains them, older versions do not)
+- PHP 8.2 or newer
+- For the PDF: PHP extensions `mbstring` and `iconv`
+
+### Installation
+
+1. Copy the contents of the `lmo/` folder into the root directory of your LMO. The addon no longer replaces any core files.
+2. In the admin area open the menu entry **Team Vergleich**, choose the league, the template and the mode (HTML or PDF) and create the `.stats` file.
+3. Enable the team comparison for the league under *Edit → Basic settings → Display → Links → Team Vergleich*. New leagues have it enabled by default.
+
+Existing `.stats` files and templates of version 1.x keep working. Custom templates should be complete HTML pages; the placeholder `<!--Lang-->` provides the language code.
+
+### Credits
+
+Original addon by HT and Horten, PDF code by Torsten Hofmann, PDF library [R&OS pdf-php](https://github.com/rospdf/pdf-php), update by Henshingly. License: the original addon code is licensed under GPL-2.0-or-later (see the file headers), the PDF library under MIT (`lib/rospdf/LICENSE`).
