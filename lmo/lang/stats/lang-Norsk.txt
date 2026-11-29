@@ -88,11 +88,11 @@
 257=Invalid value: the number of match days may only contain digits (0-99).
 259=No archive leagues found
 262=(empty = do not show upcoming games)
-263=Display of the comparison
-264=Overlay on the page
-265=New window (popup)
-266=New tab
-267=Maximum width / window width (px)
-268=Window height (px, popup only)
-269=General settings
-270=No previous meeting
+263=Visning av sammenligningen
+264=Overlegg på siden
+265=Nytt vindu (popup)
+266=Ny fane
+267=Maksimal bredde / vindusbredde (px)
+268=Vindushøyde (px, kun popup)
+269=Generelle innstillinger
+270=Ingen tidligere møter så langt
