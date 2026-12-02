@@ -14,7 +14,7 @@ Ursprünglich von HT (2004), jetzt für PHP 8.2 bis 8.4 und den aktuellen [LMO](
 
 - [LMO](https://github.com/henshingly/lmo_php8) **ab Version 4.2.0** (enthält die Anbindung für das Addon, siehe Changelog unter "Teamvergleich-Addon"; ältere Versionen nicht)
 - PHP 8.2 oder neuer
-- Für das PDF: PHP-Erweiterungen `mbstring` und `iconv`
+- PHP-Erweiterungen wie beim LMO (`mbstring`, `session`, `json`); für das PDF zusätzlich `iconv`, optional `gd`, `zlib`, `bcmath` (siehe PDF-Addon)
 
 ### Installation
 
@@ -62,7 +62,7 @@ Originally by HT (2004), now updated for PHP 8.2 to 8.4 and the current [LMO](ht
 
 - [LMO](https://github.com/henshingly/lmo_php8) **version 4.2.0 or newer** (contains the addon hooks, see the changelog entry "Team comparison addon"; older versions do not)
 - PHP 8.2 or newer
-- For the PDF: PHP extensions `mbstring` and `iconv`
+- PHP extensions as for the LMO (`mbstring`, `session`, `json`); for the PDF additionally `iconv`, optional `gd`, `zlib`, `bcmath` (see the PDF add-on)
 
 ### Installation
 
