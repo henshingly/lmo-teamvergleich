@@ -4,7 +4,7 @@
  * Team comparison addon: admin page to manage the ".stats" configuration of the leagues.
  * Included by lmo-adminmain.php (todo=stats).
  *
- * Views: overview of all leagues, edit form, preview of the archive leagues, delete confirmation.
+ * Views: overview of all leagues, edit form, delete confirmation.
  */
 
 require_once __DIR__ . '/../../init.php';
@@ -17,15 +17,6 @@ function tvT(int $key): string
 {
     global $text;
     return tvH($text['stats'][$key] ?? ($text['stats'][sprintf('%03d', $key)] ?? ''));
-}
-
-/**
- * The folder "dfb" only holds key leagues for the DFB cup format (changing pairings), it is not
- * used by the team comparison.
- */
-function tvIsExcluded(string $path): bool
-{
-    return preg_match('#^dfb(/|$)#i', str_replace('\\', '/', ltrim($path, '/'))) === 1;
 }
 
 /**
@@ -94,34 +85,6 @@ function tvArchiveDescription(string $base, string $folder): string
 }
 
 /**
- * League files of an archive folder, relative to the league folder.
- *
- * @return array<int,string>
- */
-function tvFindArchive(string $base, string $archive, string $direction): array
-{
-    $archive = trim(str_replace('\\', '/', $archive), '/');
-    if ($archive === '' || strpos($archive, '..') !== false || tvIsExcluded($archive) || !is_dir($base . '/' . $archive)) {
-        return [];
-    }
-    $found = [];
-    $iterator = new RecursiveIteratorIterator(
-        new RecursiveDirectoryIterator($base . '/' . $archive, FilesystemIterator::SKIP_DOTS)
-    );
-    foreach ($iterator as $item) {
-        if ($item->isFile() && strtolower($item->getExtension()) === 'l98') {
-            $found[] = $archive . str_replace('\\', '/', substr($item->getPathname(), strlen($base . '/' . $archive)));
-        }
-    }
-    if ($direction === 'asc') {
-        sort($found);
-    } else {
-        rsort($found);
-    }
-    return $found;
-}
-
-/**
  * Symbol files in img/stats.
  *
  * @return array<int,string>
@@ -174,7 +137,10 @@ function tvReadStats(string $liga): array
     for ($i = 2; isset($ini['liga' . $i]); $i++) {
         $entries[] = (string)$ini['liga' . $i];
     }
-    if ($entries !== []) {
+    if (trim($values['archiv']) !== '') {
+        $values['archiv_on'] = '1';
+    } elseif ($entries !== []) {
+        // older files: the archive league files are listed one by one
         $values['archiv_on'] = '1';
         $common = null;
         foreach ($entries as $entry) {
@@ -232,7 +198,12 @@ function tvCheckPost(array $post, array $templates, array $symbols, array $archi
         $values[$field] = in_array((string)($post[$field] ?? ''), $symbols, true) ? (string)$post[$field] : tvDefaults()[$field];
     }
     $values['archiv_on'] = (string)($post['archiv_on'] ?? '0') === '1' ? '1' : '0';
-    $values['archiv'] = in_array((string)($post['archiv'] ?? ''), $archives, true) ? (string)$post['archiv'] : '';
+    $selected = $post['archiv'] ?? [];
+    $selected = is_array($selected) ? $selected : explode(',', (string)$selected);
+    $values['archiv'] = implode(',', array_values(array_unique(array_filter(
+        array_map('strval', $selected),
+        static fn(string $folder): bool => in_array($folder, $archives, true)
+    ))));
     $values['sortdirection'] = (string)($post['sortdirection'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
     if ($values['archiv_on'] === '1' && $values['archiv'] === '') {
         $values['archiv_on'] = '0';
@@ -264,15 +235,9 @@ function tvWriteStats(string $liga, array $values, string $base): bool
         '[Viewer Ligen]',
         'liga1=' . $liga . '.l98',
     ];
-    if ($values['archiv_on'] === '1') {
-        $i = 1;
-        foreach (tvFindArchive($base, $values['archiv'], $values['sortdirection']) as $path) {
-            if ($path === $liga . '.l98') {
-                continue;
-            }
-            $i++;
-            $lines[] = 'liga' . $i . '=' . $path;
-        }
+    if ($values['archiv_on'] === '1' && $values['archiv'] !== '') {
+        $lines[] = 'archiv="' . $values['archiv'] . '"';
+        $lines[] = 'sortdirection=' . $values['sortdirection'];
     }
     $dir = PATH_TO_CONFIGDIR . '/stats';
     $target = $dir . '/' . $liga . '.stats';
@@ -347,12 +312,10 @@ if ($tvLiga !== '' && $tvAction === 'delete') {
         $tvMessage = tvH($tvLiga) . ' ' . tvT(255);
     }
     $tvLiga = '';
-} elseif ($tvLiga !== '' && ($tvAction === 'save' || $tvAction === 'preview')) {
+} elseif ($tvLiga !== '' && ($tvAction === 'save')) {
     [$tvValues, $tvErrors] = tvCheckPost($_POST, $tvTemplates, $tvSymbols, $tvArchives);
     if ($tvErrors === []) {
-        if ($tvAction === 'preview' || ($tvValues['archiv_on'] === '1' && !isset($_POST['confirmed']))) {
-            $tvAction = 'preview';
-        } elseif (tvWriteStats($tvLiga, $tvValues, $tvBase)) {
+        if (tvWriteStats($tvLiga, $tvValues, $tvBase)) {
             $tvMessage = tvH($tvLiga) . ' ' . tvT(256);
             $tvLiga = '';
             $tvAction = '';
@@ -404,15 +367,6 @@ if ($tvLiga === '' || $tvAction === '') {
     echo '<p>' . tvH($tvLiga) . ': ' . tvT(254) . '</p>';
     echo '<form action="' . $tvUrl . '" method="post"><input type="hidden" name="liga" value="' . tvH($tvLiga) . '"><input type="hidden" name="stats_action" value="delete">';
     echo '<input type="submit" value="' . tvT(246) . '"> <input type="button" value="' . tvT(252) . '" onclick="location.href=\'' . $tvUrl . '\'"></form>';
-} elseif ($tvAction === 'preview') {
-    $tvFound = tvFindArchive($tvBase, $tvValues['archiv'], $tvValues['sortdirection']);
-    echo '<h3>' . tvT(250) . ' (' . count($tvFound) . ')</h3>';
-    echo $tvFound === [] ? '<p><i>' . tvT(259) . '</i></p>' : '<p style="text-align:left;display:inline-block">' . implode('<br>', array_map('tvH', $tvFound)) . '</p>';
-    echo '<form action="' . $tvUrl . '" method="post"><input type="hidden" name="liga" value="' . tvH($tvLiga) . '"><input type="hidden" name="stats_action" value="save"><input type="hidden" name="confirmed" value="1">';
-    foreach ($tvValues as $tvKey => $tvValue) {
-        echo '<input type="hidden" name="' . tvH($tvKey) . '" value="' . tvH($tvValue) . '">';
-    }
-    echo '<input type="submit" value="' . tvT(251) . '"> <input type="button" value="' . tvT(252) . '" onclick="location.href=\'' . $tvUrl . '&amp;liga=' . rawurlencode($tvLiga) . '\'"></form>';
 } else {
     // edit form
     ?>
@@ -436,10 +390,11 @@ if ($tvLiga === '' || $tvAction === '') {
   <tr><td align="right"><?php echo tvT(221); ?>:&nbsp;</td><td align="left"><?php echo tvSymbolSelect('note_symbol', $tvValues['note_symbol'], $tvSymbols); ?></td></tr>
   <tr><td align="right"><?php echo tvT(222); ?>:&nbsp;</td><td align="left"><?php echo tvSymbolSelect('gamereport_symbol', $tvValues['gamereport_symbol'], $tvSymbols); ?></td></tr>
   <tr><td align="right"><?php echo tvT(248); ?>:&nbsp;</td><td align="left"><?php echo tvYesNo('archiv_on', $tvValues['archiv_on']); ?></td></tr>
-  <tr><td align="right"><?php echo tvT(249); ?>:&nbsp;</td><td align="left"><select name="archiv"><option value=""></option><?php
+  <tr><td align="right"><?php echo tvT(249); ?>:&nbsp;</td><td align="left"><select name="archiv[]" multiple size="<?php echo max(3, min(8, count($tvArchives))); ?>"><?php
+    $tvSelectedArchives = explode(',', $tvValues['archiv']);
     foreach ($tvArchives as $tvArchive) {
         $tvDescr = tvArchiveDescription($tvBase, $tvArchive);
-        echo '<option value="' . tvH($tvArchive) . '"' . ($tvArchive === $tvValues['archiv'] ? ' selected' : '') . '>' . tvH($tvArchive . ($tvDescr !== '' ? ' - ' . $tvDescr : '')) . '</option>';
+        echo '<option value="' . tvH($tvArchive) . '"' . (in_array($tvArchive, $tvSelectedArchives, true) ? ' selected' : '') . '>' . tvH($tvArchive . ($tvDescr !== '' ? ' - ' . $tvDescr : '')) . '</option>';
     } ?></select></td></tr>
   <tr><td align="right"><?php echo tvT(204); ?>:&nbsp;</td><td align="left"><input type="radio" name="sortdirection" value="asc"<?php echo $tvValues['sortdirection'] === 'asc' ? ' checked' : ''; ?>> <?php echo tvT(205); ?>&nbsp;&nbsp;<input type="radio" name="sortdirection" value="desc"<?php echo $tvValues['sortdirection'] === 'asc' ? '' : ' checked'; ?>> <?php echo tvT(206); ?></td></tr>
 </table>

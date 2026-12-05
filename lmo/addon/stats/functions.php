@@ -236,6 +236,64 @@ function tvScore($partie, string $dummy): array
 }
 
 /**
+ * The folder "dfb" only holds key leagues for the DFB cup format (changing pairings), it is not
+ * used by the team comparison.
+ */
+function tvIsExcluded(string $path): bool
+{
+    return preg_match('#^dfb(/|$)#i', str_replace('\\', '/', ltrim($path, '/'))) === 1;
+}
+
+/**
+ * League files of an archive folder, relative to the league folder.
+ *
+ * @return array<int,string>
+ */
+function tvFindArchive(string $base, string $archive, string $direction): array
+{
+    $archive = trim(str_replace('\\', '/', $archive), '/');
+    if ($archive === '' || strpos($archive, '..') !== false || tvIsExcluded($archive) || !is_dir($base . '/' . $archive)) {
+        return [];
+    }
+    $found = [];
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($base . '/' . $archive, FilesystemIterator::SKIP_DOTS)
+    );
+    foreach ($iterator as $item) {
+        if ($item->isFile() && strtolower($item->getExtension()) === 'l98') {
+            $found[] = $archive . str_replace('\\', '/', substr($item->getPathname(), strlen($base . '/' . $archive)));
+        }
+    }
+    if ($direction === 'asc') {
+        sort($found);
+    } else {
+        rsort($found);
+    }
+    return $found;
+}
+
+/**
+ * League files of one or more archive folders (comma separated), relative to the league folder.
+ * The folders keep their order, the files of each folder are sorted by name. Files listed in
+ * $skip (e.g. the league itself) are left out.
+ *
+ * @param array<int,string> $skip
+ * @return array<int,string>
+ */
+function tvArchiveEntries(string $base, string $archives, string $direction, array $skip = []): array
+{
+    $found = [];
+    foreach (explode(',', $archives) as $archive) {
+        foreach (tvFindArchive($base, $archive, $direction) as $path) {
+            if (!in_array($path, $skip, true) && !in_array($path, $found, true)) {
+                $found[] = $path;
+            }
+        }
+    }
+    return $found;
+}
+
+/**
  * Resolves an entry of the ".stats" file: relative to the league folder first, then relative to the
  * folder of the current league (the league file may have been moved into a sub folder).
  */

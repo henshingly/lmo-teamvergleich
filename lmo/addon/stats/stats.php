@@ -39,6 +39,8 @@ if ($multi_cfgarray === false) {
     http_response_code(500);
     exit;
 }
+$tv_archiv = trim((string)($multi_cfgarray['archiv'] ?? ''));
+$tv_sort = (string)($multi_cfgarray['sortdirection'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 $multi_cfgarray += $main_cfgarray ?? [];
 
 $fav_liga = [];
@@ -47,7 +49,14 @@ while (isset($multi_cfgarray['liga' . $i])) {
     $fav_liga[$i] = tvResolveLigaEntry((string)$multi_cfgarray['liga' . $i], $c, PATH_TO_LMO . '/' . $dirliga);
     $i++;
 }
-$anzahl_ligen = $i - 1;
+if ($tv_archiv !== '' && isset($fav_liga[1])) {
+    // archive folder(s): every league file in there is used, no need to list the files
+    $fav_liga = [1 => $fav_liga[1]];
+    foreach (tvArchiveEntries(PATH_TO_LMO . '/' . $dirliga, $tv_archiv, $tv_sort, [$fav_liga[1]]) as $tv_path) {
+        $fav_liga[] = $tv_path;
+    }
+}
+$anzahl_ligen = count($fav_liga);
 
 $wantsPdf = ((int)($multi_cfgarray['modus'] ?? 1) === 2)
     || (isset($_GET['pdf']) && (string)($multi_cfgarray['pdf_verlinken'] ?? '0') === '1');
