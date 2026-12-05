@@ -51,10 +51,13 @@ Modus (HTML/PDF), Template, Platzhalter für nicht gespielte Partien (`tordummy`
 - Neue, responsive Templates mit hellem und dunklem Farbschema; neues Standard-Template `modern` (Kartenlayout, Bilanzbalken, Sieger hervorgehoben)
 - Der Vergleich öffnet standardmäßig als Overlay auf der Seite (ohne Popup-Blocker, auch mobil); alternativ Popup-Fenster oder neuer Tab, einstellbar im Admin unter *Allgemeine Einstellungen*. Ohne JavaScript funktioniert der Link als normaler Link
 - PDF mit UTF-8 (Umlaute), die PDF-Bibliothek wird vom Addon selbst geladen, ohne die `classlib/ini.php` zu ersetzen; sie ist auf das Nötige gekürzt und mit der des PDF-Addons kompatibel (bei gemeinsamer Nutzung gilt deren vollständiger Ordner)
+- Block **Besonderheiten** (HTML-Templates `modern`, `standard`, `komplett`, `yellow` und PDF): letztes Spiel, aktuelle Serie, längste Siegesserie je Mannschaft, höchster Heim- und Auswärtssieg je Mannschaft und das Spiel mit den meisten Toren, jeweils mit Datum und Liga. Serien zählen nur Spiele mit Datum, nicht gespielte Partien werden ignoriert
 
 ## English
 
 The **Team comparison** addon adds a small symbol to every game. A click opens an overlay (alternatively a popup window or a new tab) with the previous meetings of both teams (including the league archive), their table positions, upcoming games and an overall balance. The output is available as HTML page or as PDF (the PDF lists the previous meetings per league, too).
+
+The output has a **special facts** block (HTML templates `modern`, `standard`, `komplett`, `yellow` and the PDF): last game, current series, longest winning series per team, highest home and away win per team and the game with the most goals, each with date and league. Series only count games with a date, unplayed games are ignored.
 
 Originally by HT (2004), now updated for PHP 8.2 to 8.4 and the current [LMO](https://github.com/henshingly/lmo_php8).
 
