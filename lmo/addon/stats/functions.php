@@ -602,7 +602,8 @@ function tvSpecials(array $games): array
 }
 
 /**
- * Rows of the "special facts" block as plain text (the caller escapes them).
+ * Rows of the "special facts" block as plain text (the caller escapes them); a value may have two
+ * lines (result and date - league).
  *
  * @param array<string,mixed> $special
  * @param array<string,mixed> $text
@@ -610,13 +611,17 @@ function tvSpecials(array $games): array
  */
 function tvSpecialRows(array $special, string $a, string $b, array $text): array
 {
-    $line = static function (?array $game, bool $withScore = true): string {
+    // "RESULT\nDATE - LEAGUE"; with $teams the team names are part of the result line
+    $line = static function (?array $game, bool $teams = false): string {
         if ($game === null) {
             return '';
         }
-        $date = preg_match('/^\d{2}\.\d{2}\.\d{4}$/', (string)$game['datum']) ? $game['datum'] : '';
-        $info = trim($date . ($date !== '' && $game['liga'] !== '' ? ', ' : '') . $game['liga']);
-        return $game['heim'] . ' ' . $game['h'] . ' : ' . $game['g'] . ' ' . $game['gast'] . ($info !== '' ? ' (' . $info . ')' : '');
+        $date = preg_match('/^\d{2}\.\d{2}\.\d{4}$/', (string)$game['datum']) ? (string)$game['datum'] : '';
+        $info = $date . ($date !== '' && $game['liga'] !== '' ? ' - ' : '') . $game['liga'];
+        $result = $teams
+            ? $game['heim'] . ' ' . $game['h'] . ' : ' . $game['g'] . ' ' . $game['gast']
+            : $game['h'] . ' : ' . $game['g'];
+        return $result . ($info !== '' ? "\n" . $info : '');
     };
     $rows = [];
     $add = static function (string $label, string $value) use (&$rows): void {
@@ -625,7 +630,7 @@ function tvSpecialRows(array $special, string $a, string $b, array $text): array
         }
     };
     $t = $text['stats'];
-    $add($t[41] ?? 'Last game', $line($special['last']));
+    $add($t[41] ?? 'Last game', $line($special['last'], true));
     $streak = $special['streak'];
     if ($streak['count'] >= 2) {
         $who = $streak['who'] === 'a' ? $a : ($streak['who'] === 'b' ? $b : '');
@@ -641,7 +646,7 @@ function tvSpecialRows(array $special, string $a, string $b, array $text): array
     $add(($t[39] ?? 'Highest away win') . ' ' . $a, $line($special['awayA']));
     $add(($t[38] ?? 'Highest home win') . ' ' . $b, $line($special['homeB']));
     $add(($t[39] ?? 'Highest away win') . ' ' . $b, $line($special['awayB']));
-    $add($t[44] ?? 'Most goals in a game', $line($special['goals']));
+    $add($t[44] ?? 'Most goals in a game', $line($special['goals'], true));
     return $rows;
 }
 

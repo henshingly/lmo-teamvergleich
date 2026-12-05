@@ -174,7 +174,7 @@ if ($tv_special !== []) {
     $tv_special_html = '<table class="tv-table" style="width:95%;margin:0 auto">' . "\n";
     $tv_special_html .= '        <tr><td class="vTitle" style="text-align:center" colspan="2">' . tvH($text['stats'][40] ?? 'Special facts') . "</td></tr>\n";
     foreach ($tv_special as [$tv_label, $tv_value]) {
-        $tv_special_html .= tvRow([[tvH($tv_label), 'left', true], [tvH($tv_value), 'left']]);
+        $tv_special_html .= tvRow([[tvH($tv_label), 'left', true], [nl2br(tvH($tv_value), false), 'left']]);
     }
     $tv_special_html .= "      </table>";
 }
