@@ -33,7 +33,7 @@ Bereits vorhandene `.stats`-Dateien und Templates aus Version 1.x funktionieren 
 | `functions.php` | `addon/stats/` | Gemeinsame Funktionen und Datenermittlung |
 | `createstats.php` | `addon/stats/` | Adminseite zum Erstellen der `.stats`-Datei |
 | `lmo-*.inc.php` | `addon/stats/` | Einbindung in Spielplan, Ergebnisse, KO-Runde und Tippspiel |
-| `classes/pdf/` | `addon/classlib/` | PDF-Bibliothek [R&OS pdf-php](https://github.com/rospdf/pdf-php) 0.12.67, identisch mit dem [PDF-Addon](https://github.com/henshingly/lmo-pdf-addon) |
+| `classes/pdf/` | `addon/classlib/` | PDF-Bibliothek [R&OS pdf-php](https://github.com/rospdf/pdf-php) 0.12.67, auf das Nötige gekürzt (`Cpdf.php`, `Cezpdf.php`, `include/TTF*.php`, Schrift `Helvetica.afm`). Zusammen mit dem [PDF-Addon](https://github.com/henshingly/lmo-pdf-addon) oder dem Vereinsplan gilt deren vollständiger Ordner, die Dateien sind kompatibel |
 | `*.tpl.php` | `template/stats/` | Templates `modern` (Standard), `standard`, `bigsymbol`, `komplett`, `yellow` |
 | `cfg.txt` | `config/stats/` | Anzeige (`anzeige=overlay|window|tab`), Breite und Höhe; im Admin unter *Allgemeine Einstellungen* |
 | `<Liga>.stats` | `config/stats/` | Einstellungen je Liga (wird im Admin erstellt) |
@@ -50,7 +50,7 @@ Modus (HTML/PDF), Template, Platzhalter für nicht gespielte Partien (`tordummy`
 - Der PDF-Link in der HTML-Ansicht funktioniert wieder (`stats.php?...&pdf=1`)
 - Neue, responsive Templates mit hellem und dunklem Farbschema; neues Standard-Template `modern` (Kartenlayout, Bilanzbalken, Sieger hervorgehoben)
 - Der Vergleich öffnet standardmäßig als Overlay auf der Seite (ohne Popup-Blocker, auch mobil); alternativ Popup-Fenster oder neuer Tab, einstellbar im Admin unter *Allgemeine Einstellungen*. Ohne JavaScript funktioniert der Link als normaler Link
-- PDF mit UTF-8 (Umlaute), die PDF-Bibliothek wird vom Addon selbst geladen, ohne die `classlib/ini.php` zu ersetzen; sie ist identisch mit der des PDF-Addons
+- PDF mit UTF-8 (Umlaute), die PDF-Bibliothek wird vom Addon selbst geladen, ohne die `classlib/ini.php` zu ersetzen; sie ist auf das Nötige gekürzt und mit der des PDF-Addons kompatibel (bei gemeinsamer Nutzung gilt deren vollständiger Ordner)
 
 ## English
 
