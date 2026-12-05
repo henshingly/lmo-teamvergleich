@@ -26,7 +26,7 @@
 025=V
 026=Gólok
 027=(H)
-028=(A)
+028=(V)
 029=Mérkőzések:
 030=Tabella
 031=óra
@@ -58,7 +58,7 @@
 208=Mód
 209=PHP-kimenet
 210=PDF-kimenet
-211=Template
+211=Sablon
 212=Helyettesítő karakter a gólokhoz
 213=WWW
 214=Logo

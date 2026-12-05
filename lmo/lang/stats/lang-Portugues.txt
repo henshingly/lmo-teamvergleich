@@ -25,8 +25,8 @@
 024=E
 025=D
 026=Golos
-027=(H)
-028=(A)
+027=(C)
+028=(F)
 029=Jogos de
 030=Classificação
 031=h
@@ -58,7 +58,7 @@
 208=Modo
 209=Saída PHP
 210=Saída PDF
-211=Template
+211=Modelo
 212=Marcador de golos em falta
 213=WWW
 214=Logo
@@ -95,7 +95,7 @@
 257=Valor inválido: o número de jornadas só pode conter algarismos (0-99).
 259=Nenhuma liga de arquivo encontrada
 262=(vazio = não mostrar os próximos jogos)
-263=Exibição da comparação
+263=Apresentação da comparação
 264=Sobreposição na página
 265=Nova janela (pop-up)
 266=Novo separador

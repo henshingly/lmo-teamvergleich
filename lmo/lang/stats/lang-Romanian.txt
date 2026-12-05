@@ -25,8 +25,8 @@
 024=E
 025=Î
 026=Goluri
-027=(H)
-028=(A)
+027=(A)
+028=(D)
 029=Meciurile echipei
 030=Clasament
 031=ora
@@ -58,7 +58,7 @@
 208=Mod
 209=Ieșire PHP
 210=Ieșire PDF
-211=Template
+211=Șablon
 212=Înlocuitor pentru goluri
 213=WWW
 214=Logo

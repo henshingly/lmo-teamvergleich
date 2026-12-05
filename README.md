@@ -44,7 +44,7 @@ Modus (HTML/PDF), Template, Platzhalter für nicht gespielte Partien (`tordummy`
 
 ### Sprachen
 
-Die Sprachdateien liegen in `lmo/lang/stats/`. Deutsch und Englisch sind vollständig und geprüft. **Diese Sprachdateien wurden von einer KI übersetzt und können Fehler enthalten:** Bosanski, Cestina, Hrvatski, Magyar, Romanian und Slovenskega. In Espanol, Francais, Italiano, Nederlands, Norsk und Portugues gilt das für die später ergänzten Texte (Einrichtungsseite, Besonderheiten). Korrekturen sind willkommen.
+Die Sprachdateien liegen in `lmo/lang/stats/`. Deutsch und Englisch sind vollständig und geprüft. **Diese Sprachdateien wurden von einer KI übersetzt und können Fehler enthalten:** Bosanski, Cestina, Hrvatski, Magyar, Romanian und Slovenskega. Korrekturen sind willkommen.
 
 ### Änderungen gegenüber Version 1.6
 
@@ -82,7 +82,7 @@ Existing `.stats` files and templates of version 1.x keep working. Custom templa
 
 ### Languages
 
-The language files are in `lmo/lang/stats/`. German and English are complete and reviewed. **These language files were translated by an AI and may contain errors:** Bosanski, Cestina, Hrvatski, Magyar, Romanian and Slovenskega. In Espanol, Francais, Italiano, Nederlands, Norsk and Portugues this applies to the texts added later (setup page, special facts). Corrections are welcome.
+The language files are in `lmo/lang/stats/`. German and English are complete and reviewed. **These language files were translated by an AI and may contain errors:** Bosanski, Cestina, Hrvatski, Magyar, Romanian and Slovenskega. Corrections are welcome.
 
 ### Credits
 
