@@ -19,7 +19,7 @@ Ursprünglich von HT (2004), jetzt für PHP 8.2 bis 8.4 und den aktuellen [LMO](
 ### Installation
 
 1. Kopiere den Inhalt des Ordners `lmo/` in das Hauptverzeichnis Deines LMO. Das Addon ersetzt **keine** Kerndateien mehr.
-2. Öffne im Adminbereich den Menüpunkt **Team Vergleich**. Die Übersicht zeigt alle Ligen und ob sie eingerichtet sind. Mit *Einrichten* bzw. *Bearbeiten* stellst Du Template, Modus (HTML oder PDF), Symbole und optional das Ligenarchiv ein, *Löschen* entfernt die Einstellungen. Ligen in Unterordnern (z. B. nach dem Saisonende verschobene Ligen) werden mit aufgelistet, als Archivordner kannst Du Ordner auf allen Ebenen wählen. Wird eine eingerichtete Liga später in einen Unterordner verschoben, findet der Teamvergleich die Einstellungen weiterhin über den Dateinamen.
+2. Öffne im Adminbereich den Menüpunkt **Team Vergleich**. Die Übersicht zeigt alle Ligen und ob sie eingerichtet sind. Mit *Einrichten* bzw. *Bearbeiten* stellst Du Template, Modus (HTML oder PDF), Symbole und optional das Ligenarchiv ein, *Löschen* entfernt die Einstellungen. Ligen in Unterordnern (z. B. nach dem Saisonende verschobene Ligen) werden mit aufgelistet, als Archivordner kannst Du Ordner auf allen Ebenen wählen. Der Ordner `dfb/` (Schlüsselligen für das DFB-Format) wird ausgelassen. Wird eine eingerichtete Liga später in einen Unterordner verschoben, findet der Teamvergleich die Einstellungen weiterhin über den Dateinamen.
 3. Aktiviere den Teamvergleich bei der Liga unter *Bearbeiten → Grundeinstellungen → Anzeigen/Darstellung → Verlinkungen → Team Vergleich*. Neue Ligen haben ihn bereits aktiv.
 
 Bereits vorhandene `.stats`-Dateien und Templates aus Version 1.x funktionieren weiter. Eigene Templates sollten als vollständige HTML-Seiten aufgebaut sein; zusätzlich steht der Platzhalter `<!--Lang-->` für den Sprachcode zur Verfügung.
@@ -68,7 +68,7 @@ Originally by HT (2004), now updated for PHP 8.2 to 8.4 and the current [LMO](ht
 
 1. Copy the contents of the `lmo/` folder into the root directory of your LMO. The addon no longer replaces any core files.
 2. In the admin area open the menu entry **Team Vergleich**, choose the league, the template and the mode (HTML or PDF) and create the `.stats` file.
-   Leagues in sub folders are listed too, and archive folders can be chosen on every level. If a configured league file is moved into a sub folder later (e.g. at the end of the season), the comparison still finds its settings by the file name.
+   Leagues in sub folders are listed too, and archive folders can be chosen on every level (the folder `dfb/` with the key leagues of the DFB format is skipped). If a configured league file is moved into a sub folder later (e.g. at the end of the season), the comparison still finds its settings by the file name.
 3. Enable the team comparison for the league under *Edit → Basic settings → Display → Links → Team Vergleich*. New leagues have it enabled by default.
 
 Existing `.stats` files and templates of version 1.x keep working. Custom templates should be complete HTML pages; the placeholder `<!--Lang-->` provides the language code.

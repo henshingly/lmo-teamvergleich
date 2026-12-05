@@ -20,6 +20,15 @@ function tvT(int $key): string
 }
 
 /**
+ * The folder "dfb" only holds key leagues for the DFB cup format (changing pairings), it is not
+ * used by the team comparison.
+ */
+function tvIsExcluded(string $path): bool
+{
+    return preg_match('#^dfb(/|$)#i', str_replace('\\', '/', ltrim($path, '/'))) === 1;
+}
+
+/**
  * Names of all league files (without ".l98").
  *
  * @return array<int,string>
@@ -37,7 +46,9 @@ function tvLeagueList(string $base): array
     foreach ($iterator as $item) {
         if ($item->isFile() && strtolower($item->getExtension()) === 'l98') {
             $relative = ltrim(str_replace('\\', '/', substr($item->getPathname(), strlen($base))), '/');
-            $leagues[] = substr($relative, 0, -4);
+            if (!tvIsExcluded($relative)) {
+                $leagues[] = substr($relative, 0, -4);
+            }
         }
     }
     sort($leagues, SORT_NATURAL | SORT_FLAG_CASE);
@@ -62,7 +73,10 @@ function tvArchiveFolders(string $base): array
     );
     foreach ($iterator as $item) {
         if ($item->isDir()) {
-            $folders[] = ltrim(str_replace('\\', '/', substr($item->getPathname(), strlen($base))), '/');
+            $folder = ltrim(str_replace('\\', '/', substr($item->getPathname(), strlen($base))), '/');
+            if (!tvIsExcluded($folder)) {
+                $folders[] = $folder;
+            }
         }
     }
     sort($folders, SORT_NATURAL | SORT_FLAG_CASE);
@@ -87,7 +101,7 @@ function tvArchiveDescription(string $base, string $folder): string
 function tvFindArchive(string $base, string $archive, string $direction): array
 {
     $archive = trim(str_replace('\\', '/', $archive), '/');
-    if ($archive === '' || strpos($archive, '..') !== false || !is_dir($base . '/' . $archive)) {
+    if ($archive === '' || strpos($archive, '..') !== false || tvIsExcluded($archive) || !is_dir($base . '/' . $archive)) {
         return [];
     }
     $found = [];
