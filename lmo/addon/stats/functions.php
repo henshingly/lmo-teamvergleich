@@ -236,6 +236,26 @@ function tvScore($partie, string $dummy): array
 }
 
 /**
+ * Resolves an entry of the ".stats" file: relative to the league folder first, then relative to the
+ * folder of the current league (the league file may have been moved into a sub folder).
+ */
+function tvResolveLigaEntry(string $entry, string $c, string $base): string
+{
+    $entry = ltrim(str_replace('\\', '/', $entry), '/');
+    if (strpos($entry, '..') !== false || is_file($base . $entry) || is_file($base . '/' . $entry)) {
+        return $entry;
+    }
+    $folder = dirname($c);
+    if ($folder !== '.' && $folder !== '') {
+        $candidate = $folder . '/' . $entry;
+        if (is_file($base . $candidate) || is_file($base . '/' . $candidate)) {
+            return $candidate;
+        }
+    }
+    return $entry;
+}
+
+/**
  * Collects all data of the comparison of team $a and team $b.
  *
  * @param array<int,string> $ligen league files (index 1 is the current league)

@@ -27,9 +27,17 @@ function tvT(int $key): string
 function tvLeagueList(string $base): array
 {
     $leagues = [];
-    foreach (scandir($base) ?: [] as $entry) {
-        if (is_file($base . '/' . $entry) && strtolower(pathinfo($entry, PATHINFO_EXTENSION)) === 'l98') {
-            $leagues[] = pathinfo($entry, PATHINFO_FILENAME);
+    if (!is_dir($base)) {
+        return $leagues;
+    }
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::LEAVES_ONLY
+    );
+    foreach ($iterator as $item) {
+        if ($item->isFile() && strtolower($item->getExtension()) === 'l98') {
+            $relative = ltrim(str_replace('\\', '/', substr($item->getPathname(), strlen($base))), '/');
+            $leagues[] = substr($relative, 0, -4);
         }
     }
     sort($leagues, SORT_NATURAL | SORT_FLAG_CASE);
@@ -37,26 +45,24 @@ function tvLeagueList(string $base): array
 }
 
 /**
- * Archive folders: every sub folder of the league folder (the LMO archive folders, e.g. "dfb" or
- * "1bundesliga") and, for older installations, the sub folders of "archiv/" (e.g. "archiv/2023").
+ * Archive folders: every sub folder of the league folder on all levels (the LMO archive
+ * folders, e.g. "dfb", "dfb/2023" or "archiv/2023").
  *
  * @return array<int,string>
  */
 function tvArchiveFolders(string $base): array
 {
     $folders = [];
-    foreach (scandir($base) ?: [] as $entry) {
-        if ($entry[0] === '.' || !is_dir($base . '/' . $entry)) {
-            continue;
-        }
-        if (strtolower($entry) === 'archiv') {
-            foreach (scandir($base . '/' . $entry) ?: [] as $sub) {
-                if ($sub[0] !== '.' && is_dir($base . '/' . $entry . '/' . $sub)) {
-                    $folders[] = $entry . '/' . $sub;
-                }
-            }
-        } else {
-            $folders[] = $entry;
+    if (!is_dir($base)) {
+        return $folders;
+    }
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::SELF_FIRST
+    );
+    foreach ($iterator as $item) {
+        if ($item->isDir()) {
+            $folders[] = ltrim(str_replace('\\', '/', substr($item->getPathname(), strlen($base))), '/');
         }
     }
     sort($folders, SORT_NATURAL | SORT_FLAG_CASE);
@@ -156,8 +162,22 @@ function tvReadStats(string $liga): array
     }
     if ($entries !== []) {
         $values['archiv_on'] = '1';
-        if (preg_match('#^(archiv/[^/]+|[^/]+)/#i', $entries[0], $match)) {
-            $values['archiv'] = $match[1];
+        $common = null;
+        foreach ($entries as $entry) {
+            $parts = explode('/', str_replace('\\', '/', dirname($entry)));
+            if ($common === null) {
+                $common = $parts;
+                continue;
+            }
+            $length = 0;
+            while ($length < count($common) && $length < count($parts) && $common[$length] === $parts[$length]) {
+                $length++;
+            }
+            $common = array_slice($common, 0, $length);
+        }
+        $folder = implode('/', $common ?? []);
+        if ($folder !== '' && $folder !== '.') {
+            $values['archiv'] = $folder;
         }
         $sorted = $entries;
         sort($sorted);
@@ -233,15 +253,19 @@ function tvWriteStats(string $liga, array $values, string $base): bool
     if ($values['archiv_on'] === '1') {
         $i = 1;
         foreach (tvFindArchive($base, $values['archiv'], $values['sortdirection']) as $path) {
+            if ($path === $liga . '.l98') {
+                continue;
+            }
             $i++;
             $lines[] = 'liga' . $i . '=' . $path;
         }
     }
     $dir = PATH_TO_CONFIGDIR . '/stats';
-    if (!is_dir($dir)) {
-        mkdir($dir, 0755, true);
+    $target = $dir . '/' . $liga . '.stats';
+    if (!is_dir(dirname($target))) {
+        mkdir(dirname($target), 0755, true);
     }
-    return file_put_contents($dir . '/' . $liga . '.stats', implode("\r\n", $lines) . "\r\n", LOCK_EX) !== false;
+    return file_put_contents($target, implode("\r\n", $lines) . "\r\n", LOCK_EX) !== false;
 }
 
 /**

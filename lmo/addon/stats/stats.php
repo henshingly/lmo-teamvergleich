@@ -22,6 +22,11 @@ if ($a === '' || $b === '' || $c === '') {
 }
 
 $multi_file = PATH_TO_CONFIGDIR . '/stats/' . $c . '.stats';
+if (!is_file($multi_file) && strpos($c, '/') !== false) {
+    // The league file was moved into a sub folder (e.g. at the end of the season): use the
+    // configuration of the plain file name.
+    $multi_file = PATH_TO_CONFIGDIR . '/stats/' . basename($c) . '.stats';
+}
 $config_dir = realpath(PATH_TO_CONFIGDIR . '/stats');
 $config_real = realpath($multi_file);
 if ($config_dir === false || $config_real === false || strpos($config_real, $config_dir . DIRECTORY_SEPARATOR) !== 0) {
@@ -39,7 +44,7 @@ $multi_cfgarray += $main_cfgarray ?? [];
 $fav_liga = [];
 $i = 1;
 while (isset($multi_cfgarray['liga' . $i])) {
-    $fav_liga[$i] = $multi_cfgarray['liga' . $i];
+    $fav_liga[$i] = tvResolveLigaEntry((string)$multi_cfgarray['liga' . $i], $c, PATH_TO_LMO . '/' . $dirliga);
     $i++;
 }
 $anzahl_ligen = $i - 1;
