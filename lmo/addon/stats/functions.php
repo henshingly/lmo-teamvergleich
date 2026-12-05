@@ -402,6 +402,7 @@ function tvCollect(array $ligen, string $a, string $b, array $cfg, string $dirli
         'h' => ['s' => 0, 'u' => 0, 'n' => 0, 'p' => 0, 'm' => 0],
         'a' => ['s' => 0, 'u' => 0, 'n' => 0, 'p' => 0, 'm' => 0],
     ];
+    $played = [];
     $high = ['HeimsiegA' => [1, 0], 'GastsiegB' => [1, 0], 'GastsiegA' => [1, 0], 'HeimsiegB' => [1, 0]];
     foreach ($ligen as $index => $file) {
         $liga = new liga();
@@ -464,6 +465,11 @@ function tvCollect(array $ligen, string $a, string $b, array $cfg, string $dirli
             $sum[$side]['p'] += $side === 'h' ? $score['h'] : $score['g'];
             $sum[$side]['m'] += $side === 'h' ? $score['g'] : $score['h'];
             $entry['matches'][] = $row;
+            $played[] = [
+                'liga' => (string)$liga->name, 'datum' => $row['datum'], 'zeit' => trim((string)$row['zeit']),
+                'heim' => $home, 'gast' => $guest, 'h' => $score['h'], 'g' => $score['g'],
+                'played' => $score['played'], 'side' => $side, 'index' => count($played),
+            ];
         }
         $entry['sort'] = tvLeagueDate($entry['matches']);
         $data['leagues'][] = $entry;
@@ -490,6 +496,7 @@ function tvCollect(array $ligen, string $a, string $b, array $cfg, string $dirli
     $sum['h']['spiele'] = $sum['h']['s'] + $sum['h']['u'] + $sum['h']['n'];
     $sum['a']['spiele'] = $sum['a']['s'] + $sum['a']['u'] + $sum['a']['n'];
     $data['sum'] = ['total' => $total, 'home' => $sum['h'], 'away' => $sum['a']];
+    $data['special'] = tvSpecials($played);
     return $data;
 }
 
@@ -510,6 +517,132 @@ function tvLeagueDate(array $matches): string
         }
     }
     return $latest;
+}
+
+/**
+ * Sort key (Y-m-d H:i) of a game or an empty string if the date is unknown.
+ *
+ * @param array<string,mixed> $game
+ */
+function tvGameKey(array $game): string
+{
+    if (!preg_match('/^(\d{2})\.(\d{2})\.(\d{4})$/', (string)($game['datum'] ?? ''), $m)) {
+        return '';
+    }
+    $time = preg_match('/^\d{1,2}:\d{2}/', (string)($game['zeit'] ?? ''), $t) ? sprintf('%05s', $t[0]) : '00:00';
+    return $m[3] . '-' . $m[2] . '-' . $m[1] . ' ' . $time;
+}
+
+/**
+ * Special facts of the direct comparison: highest home/away wins of both teams, game with the most
+ * goals, last game, current series and longest winning series.
+ *
+ * @param array<int,array<string,mixed>> $games all games of both teams against each other
+ * @return array<string,mixed>
+ */
+function tvSpecials(array $games): array
+{
+    $special = [
+        'homeA' => null, 'awayA' => null, 'homeB' => null, 'awayB' => null,
+        'goals' => null, 'last' => null,
+        'streak' => ['who' => '', 'type' => '', 'count' => 0],
+        'longestA' => 0, 'longestB' => 0,
+    ];
+    $played = array_values(array_filter($games, static fn(array $game): bool => (bool)$game['played']));
+    // highest value wins; on a tie the game with more goals, then the newer one
+    $rank = [];
+    $pick = static function (string $key, array $game, int $value, int $goals) use (&$special, &$rank): void {
+        $new = [$value, $goals, tvGameKey($game), $game['index']];
+        if (!isset($rank[$key]) || $new >= $rank[$key]) {
+            $rank[$key] = $new;
+            $special[$key] = $game;
+        }
+    };
+    foreach ($played as $game) {
+        $diff = $game['h'] - $game['g'];
+        $total = $game['h'] + $game['g'];
+        if ($game['side'] === 'h' && $diff > 0) {
+            $pick('homeA', $game, $diff, $total);
+        } elseif ($game['side'] === 'a' && $diff < 0) {
+            $pick('awayA', $game, -$diff, $total);
+        } elseif ($game['side'] === 'a' && $diff > 0) {
+            $pick('homeB', $game, $diff, $total);
+        } elseif ($game['side'] === 'h' && $diff < 0) {
+            $pick('awayB', $game, -$diff, $total);
+        }
+        $pick('goals', $game, $total, 0);
+    }
+
+    // series: only games with a known date, oldest first
+    $dated = array_values(array_filter($played, static fn(array $game): bool => tvGameKey($game) !== ''));
+    usort($dated, static function (array $x, array $y): int {
+        return [tvGameKey($x), $x['index']] <=> [tvGameKey($y), $y['index']];
+    });
+    if ($dated !== []) {
+        $special['last'] = $dated[count($dated) - 1];
+    }
+    $run = '';
+    $count = 0;
+    foreach ($dated as $game) {
+        $mine = $game['side'] === 'h' ? $game['h'] : $game['g'];
+        $theirs = $game['side'] === 'h' ? $game['g'] : $game['h'];
+        $result = $mine > $theirs ? 'a' : ($mine < $theirs ? 'b' : 'u');
+        $count = $result === $run ? $count + 1 : 1;
+        $run = $result;
+        if ($result === 'a') {
+            $special['longestA'] = max($special['longestA'], $count);
+        } elseif ($result === 'b') {
+            $special['longestB'] = max($special['longestB'], $count);
+        }
+    }
+    if ($run !== '') {
+        $special['streak'] = ['who' => $run, 'type' => $run === 'u' ? 'u' : 'w', 'count' => $count];
+    }
+    return $special;
+}
+
+/**
+ * Rows of the "special facts" block as plain text (the caller escapes them).
+ *
+ * @param array<string,mixed> $special
+ * @param array<string,mixed> $text
+ * @return array<int,array{0:string,1:string}> label and value
+ */
+function tvSpecialRows(array $special, string $a, string $b, array $text): array
+{
+    $line = static function (?array $game, bool $withScore = true): string {
+        if ($game === null) {
+            return '';
+        }
+        $date = preg_match('/^\d{2}\.\d{2}\.\d{4}$/', (string)$game['datum']) ? $game['datum'] : '';
+        $info = trim($date . ($date !== '' && $game['liga'] !== '' ? ', ' : '') . $game['liga']);
+        return $game['heim'] . ' ' . $game['h'] . ' : ' . $game['g'] . ' ' . $game['gast'] . ($info !== '' ? ' (' . $info . ')' : '');
+    };
+    $rows = [];
+    $add = static function (string $label, string $value) use (&$rows): void {
+        if ($value !== '') {
+            $rows[] = [$label, $value];
+        }
+    };
+    $t = $text['stats'];
+    $add($t[41] ?? 'Last game', $line($special['last']));
+    $streak = $special['streak'];
+    if ($streak['count'] >= 2) {
+        $who = $streak['who'] === 'a' ? $a : ($streak['who'] === 'b' ? $b : '');
+        $label = $streak['type'] === 'u' ? ($t[46] ?? 'Draws in a row') : ($t[45] ?? 'Wins in a row');
+        $add($t[42] ?? 'Current series', trim($who . ' ' . $streak['count'] . ' ' . $label));
+    }
+    foreach (['A' => [$a, $special['longestA']], 'B' => [$b, $special['longestB']]] as [$team, $count]) {
+        if ($count >= 2) {
+            $add(($t[43] ?? 'Longest winning series') . ' ' . $team, $count . ' ' . ($t[45] ?? 'Wins in a row'));
+        }
+    }
+    $add(($t[38] ?? 'Highest home win') . ' ' . $a, $line($special['homeA']));
+    $add(($t[39] ?? 'Highest away win') . ' ' . $a, $line($special['awayA']));
+    $add(($t[38] ?? 'Highest home win') . ' ' . $b, $line($special['homeB']));
+    $add(($t[39] ?? 'Highest away win') . ' ' . $b, $line($special['awayB']));
+    $add($t[44] ?? 'Most goals in a game', $line($special['goals']));
+    return $rows;
 }
 
 /**

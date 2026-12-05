@@ -167,6 +167,19 @@ foreach ($tv_lines as [$label, $block, $swap]) {
 }
 $template->setVariable('Statistik', $tv_stat . "      </table>");
 
+// special facts: last game, series, highest wins, most goals
+$tv_special = tvSpecialRows($tv_data['special'] ?? [], $a, $b, $text);
+$tv_special_html = '';
+if ($tv_special !== []) {
+    $tv_special_html = '<table class="tv-table" style="width:95%;margin:0 auto">' . "\n";
+    $tv_special_html .= '        <tr><td class="vTitle" style="text-align:center" colspan="2">' . tvH($text['stats'][40] ?? 'Special facts') . "</td></tr>\n";
+    foreach ($tv_special as [$tv_label, $tv_value]) {
+        $tv_special_html .= tvRow([[tvH($tv_label), 'left', true], [tvH($tv_value), 'left']]);
+    }
+    $tv_special_html .= "      </table>";
+}
+$template->setVariable('Besonderheiten', $tv_special_html);
+
 // balance bar (wins of team a / draws / wins of team b)
 $tv_total = $tv_sum['total'];
 $tv_games = max(1, (int)$tv_total['spiele']);

@@ -38,6 +38,13 @@
 037=Mayores victorias
 038=Mayor victoria como local
 039=Mayor victoria como visitante
+040=Datos destacados
+041=Último partido
+042=Racha actual
+043=Racha de victorias más larga
+044=Más goles en un partido
+045=victorias seguidas
+046=empates seguidos
 060=TRADUCCIÓN DE
 061=GOOGLE
 200=Team comparison: league settings

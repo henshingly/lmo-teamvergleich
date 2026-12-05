@@ -38,6 +38,13 @@
 037=Hoogste overwinningen
 038=Hoogste thuisoverwinning
 039=Hoogste uitoverwinning
+040=Bijzonderheden
+041=Laatste wedstrijd
+042=Huidige reeks
+043=Langste winstreeks
+044=Meeste doelpunten in een wedstrijd
+045=overwinningen op rij
+046=gelijke spelen op rij
 060=VERTALING VAN
 061=GOOGLE
 200=Team comparison: league settings

@@ -111,6 +111,8 @@ a:hover span.popup {
       <!-- END Liga -->
       <br>
       <!--Statistik-->
+      <br>
+      <!--Besonderheiten-->
     </td>
   </tr>
 </table>

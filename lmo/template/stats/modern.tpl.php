@@ -115,6 +115,8 @@ img { vertical-align: middle; }
     <p class="tv-none"><!--KeineBegegnung--></p>
   </div>
 
+  <div class="tv-card"><!--Besonderheiten--></div>
+
   <!-- BEGIN Liga -->
   <div class="tv-card">
     <p class="tv-league"><!--Liganame--></p>

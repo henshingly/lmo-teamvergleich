@@ -38,6 +38,13 @@
 037=Vittorie più larghe
 038=Vittoria interna più larga
 039=Vittoria esterna più larga
+040=Curiosità
+041=Ultima partita
+042=Serie in corso
+043=Serie di vittorie più lunga
+044=Più gol in una partita
+045=vittorie consecutive
+046=pareggi consecutivi
 060=ÜBERSETZUNG VON
 061=YOUR NAME
 200=Team comparison: league settings

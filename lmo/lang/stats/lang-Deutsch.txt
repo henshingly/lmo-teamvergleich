@@ -38,6 +38,13 @@
 037=Höchste Siege
 038=Höchster Heimsieg
 039=Höchster Auswärtssieg
+040=Besonderheiten
+041=Letztes Spiel
+042=Aktuelle Serie
+043=Längste Siegesserie
+044=Meiste Tore in einem Spiel
+045=Siege in Folge
+046=Unentschieden in Folge
 060=ÜBERSETZUNG VON
 061=YOUR NAME
 200=Teamvergleich: Einstellungen der Ligen

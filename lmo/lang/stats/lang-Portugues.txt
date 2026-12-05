@@ -38,6 +38,13 @@
 037=Maiores vitórias
 038=Maior vitória em casa
 039=Maior vitória fora
+040=Curiosidades
+041=Último jogo
+042=Série atual
+043=Maior série de vitórias
+044=Mais golos num jogo
+045=vitórias seguidas
+046=empates seguidos
 060=ÜBERSETZUNG VON
 061=YOUR NAME
 200=Team comparison: league settings

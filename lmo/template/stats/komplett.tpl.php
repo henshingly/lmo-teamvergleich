@@ -50,6 +50,8 @@ a:hover span.popup { display: inline; position: absolute; width: 14em; padding: 
 </div>
 <!--Statistik-->
 <br/>
+<!--Besonderheiten-->
+<br/>
 <!--Spiela-->
 <br/>
 <!--Spielb-->

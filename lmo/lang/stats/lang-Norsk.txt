@@ -38,6 +38,13 @@
 037=Høyeste seire
 038=Høyeste hjemmeseier
 039=Høyeste borteseier
+040=Spesielle fakta
+041=Siste kamp
+042=Nåværende rekke
+043=Lengste seiersrekke
+044=Flest mål i en kamp
+045=seirer på rad
+046=uavgjort på rad
 060=OVERSETTELSE AV
 061=YOUR NAME
 200=Team comparison: league settings

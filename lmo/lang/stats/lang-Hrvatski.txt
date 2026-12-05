@@ -38,6 +38,13 @@
 037=Highest wins
 038=Highest home win
 039=Highest away win
+040=Special facts
+041=Last game
+042=Current series
+043=Longest winning series
+044=Most goals in a game
+045=wins in a row
+046=draws in a row
 060=PRIJEVOD SA
 061=YOUR NAME
 200=Team comparison: league settings

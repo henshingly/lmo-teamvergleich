@@ -113,6 +113,8 @@ a:hover span.popup {
       <br>
       <!--Statistik-->
       <br>
+      <!--Besonderheiten-->
+      <br>
       <!--Tabelle-->
       <br>
       <!--Spiela-->

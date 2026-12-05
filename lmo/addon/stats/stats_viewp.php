@@ -110,6 +110,19 @@ $statOptions = ['cols' => [
 $pdf->ezText(' ', 10);
 $pdf->ezTable($stat, '', $t($text['stats'][8]), $statOptions);
 
+// special facts
+$specialRows = [];
+foreach (tvSpecialRows($tv_data['special'] ?? [], $a, $b, $text) as [$specialLabel, $specialValue]) {
+    $specialRows[] = ['l' => $t($specialLabel), 'v' => $t($specialValue)];
+}
+if ($specialRows !== []) {
+    $pdf->ezText(' ', 10);
+    $pdf->ezTable($specialRows, ['l' => '', 'v' => ''], $t($text['stats'][40] ?? 'Special facts'), [
+        'showHeadings' => 0,
+        'cols' => ['l' => ['justification' => 'left', 'width' => 200], 'v' => ['justification' => 'left', 'width' => 270]],
+    ]);
+}
+
 // previous meetings, one table per league (the leagues are already sorted)
 $meetingColumns = [
     'd' => $t($text['stats'][35]),
