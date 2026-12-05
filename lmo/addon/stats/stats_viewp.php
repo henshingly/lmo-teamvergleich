@@ -110,6 +110,35 @@ $statOptions = ['cols' => [
 $pdf->ezText(' ', 10);
 $pdf->ezTable($stat, '', $t($text['stats'][8]), $statOptions);
 
+// previous meetings, one table per league (the leagues are already sorted)
+$meetingColumns = [
+    'd' => $t($text['stats'][35]),
+    'h' => $t($text['stats'][32]),
+    'e' => $t($text['stats'][36]),
+    'g' => $t($text['stats'][33]),
+];
+$meetingOptions = ['cols' => [
+    'd' => $centered, 'h' => ['justification' => 'left'], 'e' => $centered, 'g' => ['justification' => 'left'],
+]];
+$pdf->ezText('', 15);
+$pdf->ezText($t($text['stats'][4]), 12, ['justification' => 'center']);
+foreach ($tv_data['leagues'] as $league) {
+    if ($league['matches'] === []) {
+        continue;
+    }
+    $meetings = [];
+    foreach ($league['matches'] as $game) {
+        $meetings[] = [
+            'd' => $t($game['datum']),
+            'h' => $t($game['heim']),
+            'e' => $t(trim($game['tore'] . ' ' . $game['ende'])),
+            'g' => $t($game['gast']),
+        ];
+    }
+    $pdf->ezText('', 8);
+    $pdf->ezTable($meetings, $meetingColumns, $t($league['name']), $meetingOptions);
+}
+
 // upcoming games
 foreach (['a' => $a, 'b' => $b] as $key => $team) {
     $games = [];

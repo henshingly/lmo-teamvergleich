@@ -6,7 +6,7 @@
 
 ## Deutsch
 
-Das Addon **Teamvergleich** zeigt bei jeder Partie ein kleines Symbol. Ein Klick öffnet ein Overlay (alternativ Popup-Fenster oder neuer Tab) mit den bisherigen Begegnungen der beiden Mannschaften (auch aus dem Ligenarchiv), der Tabellenposition, den nächsten Spielen und einer Gesamtbilanz. Die Ausgabe gibt es als HTML-Seite oder als PDF.
+Das Addon **Teamvergleich** zeigt bei jeder Partie ein kleines Symbol. Ein Klick öffnet ein Overlay (alternativ Popup-Fenster oder neuer Tab) mit den bisherigen Begegnungen der beiden Mannschaften (auch aus dem Ligenarchiv), der Tabellenposition, den nächsten Spielen und einer Gesamtbilanz. Die Ausgabe gibt es als HTML-Seite oder als PDF (auch dort mit den bisherigen Begegnungen je Liga).
 
 Ursprünglich von HT (2004), jetzt für PHP 8.2 bis 8.4 und den aktuellen [LMO](https://github.com/henshingly/lmo_php8) überarbeitet.
 
@@ -54,7 +54,7 @@ Modus (HTML/PDF), Template, Platzhalter für nicht gespielte Partien (`tordummy`
 
 ## English
 
-The **Team comparison** addon adds a small symbol to every game. A click opens an overlay (alternatively a popup window or a new tab) with the previous meetings of both teams (including the league archive), their table positions, upcoming games and an overall balance. The output is available as HTML page or as PDF.
+The **Team comparison** addon adds a small symbol to every game. A click opens an overlay (alternatively a popup window or a new tab) with the previous meetings of both teams (including the league archive), their table positions, upcoming games and an overall balance. The output is available as HTML page or as PDF (the PDF lists the previous meetings per league, too).
 
 Originally by HT (2004), now updated for PHP 8.2 to 8.4 and the current [LMO](https://github.com/henshingly/lmo_php8).
 
