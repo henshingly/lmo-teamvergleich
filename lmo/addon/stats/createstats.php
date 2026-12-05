@@ -37,21 +37,40 @@ function tvLeagueList(string $base): array
 }
 
 /**
- * Archive folders (archiv/<name>).
+ * Archive folders: every sub folder of the league folder (the LMO archive folders, e.g. "dfb" or
+ * "1bundesliga") and, for older installations, the sub folders of "archiv/" (e.g. "archiv/2023").
  *
  * @return array<int,string>
  */
 function tvArchiveFolders(string $base): array
 {
     $folders = [];
-    if (is_dir($base . '/archiv')) {
-        foreach (scandir($base . '/archiv') ?: [] as $entry) {
-            if ($entry[0] !== '.' && is_dir($base . '/archiv/' . $entry)) {
-                $folders[] = 'archiv/' . $entry;
+    foreach (scandir($base) ?: [] as $entry) {
+        if ($entry[0] === '.' || !is_dir($base . '/' . $entry)) {
+            continue;
+        }
+        if (strtolower($entry) === 'archiv') {
+            foreach (scandir($base . '/' . $entry) ?: [] as $sub) {
+                if ($sub[0] !== '.' && is_dir($base . '/' . $entry . '/' . $sub)) {
+                    $folders[] = $entry . '/' . $sub;
+                }
             }
+        } else {
+            $folders[] = $entry;
         }
     }
+    sort($folders, SORT_NATURAL | SORT_FLAG_CASE);
     return $folders;
+}
+
+/**
+ * Description of an archive folder (file dir-descr.txt of the LMO) or an empty string.
+ */
+function tvArchiveDescription(string $base, string $folder): string
+{
+    $file = $base . '/' . $folder . '/dir-descr.txt';
+    $descr = is_file($file) ? (string)@file_get_contents($file) : '';
+    return trim(preg_replace('/\s+/', ' ', strip_tags($descr)) ?? '');
 }
 
 /**
@@ -137,7 +156,7 @@ function tvReadStats(string $liga): array
     }
     if ($entries !== []) {
         $values['archiv_on'] = '1';
-        if (preg_match('#^(archiv/[^/]+)#', $entries[0], $match)) {
+        if (preg_match('#^(archiv/[^/]+|[^/]+)/#i', $entries[0], $match)) {
             $values['archiv'] = $match[1];
         }
         $sorted = $entries;
@@ -381,7 +400,8 @@ if ($tvLiga === '' || $tvAction === '') {
   <tr><td align="right"><?php echo tvT(248); ?>:&nbsp;</td><td align="left"><?php echo tvYesNo('archiv_on', $tvValues['archiv_on']); ?></td></tr>
   <tr><td align="right"><?php echo tvT(249); ?>:&nbsp;</td><td align="left"><select name="archiv"><option value=""></option><?php
     foreach ($tvArchives as $tvArchive) {
-        echo '<option' . ($tvArchive === $tvValues['archiv'] ? ' selected' : '') . '>' . tvH($tvArchive) . '</option>';
+        $tvDescr = tvArchiveDescription($tvBase, $tvArchive);
+        echo '<option value="' . tvH($tvArchive) . '"' . ($tvArchive === $tvValues['archiv'] ? ' selected' : '') . '>' . tvH($tvArchive . ($tvDescr !== '' ? ' - ' . $tvDescr : '')) . '</option>';
     } ?></select></td></tr>
   <tr><td align="right"><?php echo tvT(204); ?>:&nbsp;</td><td align="left"><input type="radio" name="sortdirection" value="asc"<?php echo $tvValues['sortdirection'] === 'asc' ? ' checked' : ''; ?>> <?php echo tvT(205); ?>&nbsp;&nbsp;<input type="radio" name="sortdirection" value="desc"<?php echo $tvValues['sortdirection'] === 'asc' ? '' : ' checked'; ?>> <?php echo tvT(206); ?></td></tr>
 </table>
