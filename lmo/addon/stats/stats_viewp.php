@@ -121,11 +121,9 @@ foreach (['a' => $a, 'b' => $b] as $key => $team) {
             $t($text['stats'][36]) => $t(trim($game['tore'] . ' ' . $game['ende'])),
         ];
     }
-    $pdf->ezText('', 15);
     if ($games !== []) {
+        $pdf->ezText('', 15);
         $pdf->ezTable($games, '', $t($text['stats'][29] . ' ' . $team), '');
-    } else {
-        $pdf->ezText($t($text['stats'][29] . ' ' . $team), 10);
     }
 }
 
