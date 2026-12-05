@@ -148,7 +148,8 @@ function tvCleanLiga(string $liga): string
  */
 function tvCleanTeam($value): string
 {
-    $value = is_string($value) ? trim($value) : '';
+    // the LMO core already HTML-escapes $_GET (e.g. "M'gladbach" arrives as "M&#39;gladbach")
+    $value = is_string($value) ? trim(html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8')) : '';
     $value = preg_replace('/[\x00-\x1F\x7F]/u', '', $value) ?? '';
     return mb_substr($value, 0, 100, 'UTF-8');
 }
@@ -464,7 +465,18 @@ function tvCollect(array $ligen, string $a, string $b, array $cfg, string $dirli
             $sum[$side]['m'] += $side === 'h' ? $score['g'] : $score['h'];
             $entry['matches'][] = $row;
         }
+        $entry['sort'] = tvLeagueDate($entry['matches']);
         $data['leagues'][] = $entry;
+    }
+    if (isset($cfg['sortdirection'])) {
+        // newest (or oldest) league first by the date of the games, not by the file name
+        $ascending = (string)$cfg['sortdirection'] === 'asc';
+        usort($data['leagues'], static function (array $x, array $y) use ($ascending): int {
+            if ($x['sort'] === '' || $y['sort'] === '') {
+                return ($x['sort'] === '' ? 1 : 0) <=> ($y['sort'] === '' ? 1 : 0);
+            }
+            return $ascending ? strcmp($x['sort'], $y['sort']) : strcmp($y['sort'], $x['sort']);
+        });
     }
 
     $total = [
@@ -479,6 +491,25 @@ function tvCollect(array $ligen, string $a, string $b, array $cfg, string $dirli
     $sum['a']['spiele'] = $sum['a']['s'] + $sum['a']['u'] + $sum['a']['n'];
     $data['sum'] = ['total' => $total, 'home' => $sum['h'], 'away' => $sum['a']];
     return $data;
+}
+
+/**
+ * Latest game date of a league as sortable string (Y-m-d) or an empty string.
+ *
+ * @param array<int,array<string,mixed>> $matches
+ */
+function tvLeagueDate(array $matches): string
+{
+    $latest = '';
+    foreach ($matches as $match) {
+        if (preg_match('/^(\d{2})\.(\d{2})\.(\d{4})$/', (string)($match['datum'] ?? ''), $m)) {
+            $date = $m[3] . '-' . $m[2] . '-' . $m[1];
+            if ($date > $latest) {
+                $latest = $date;
+            }
+        }
+    }
+    return $latest;
 }
 
 /**
