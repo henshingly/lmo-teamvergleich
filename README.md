@@ -42,6 +42,10 @@ Bereits vorhandene `.stats`-Dateien und Templates aus Version 1.x funktionieren 
 
 Modus (HTML/PDF), Template, Platzhalter für nicht gespielte Partien (`tordummy`), Spieltage zurück/vor für die Anzeige der nächsten Spiele, Links zu PDF, Notizen und Spielberichten sowie die Symbole.
 
+### Sprachen
+
+Die Sprachdateien liegen in `lmo/lang/stats/`. Deutsch und Englisch sind vollständig und geprüft. **Diese Sprachdateien wurden von einer KI übersetzt und können Fehler enthalten:** Bosanski, Cestina, Hrvatski, Magyar, Romanian und Slovenskega. In Espanol, Francais, Italiano, Nederlands, Norsk und Portugues gilt das für die später ergänzten Texte (Einrichtungsseite, Besonderheiten). Korrekturen sind willkommen.
+
 ### Änderungen gegenüber Version 1.6
 
 - PHP 8.2 bis 8.4: keine Fehler durch leere Zahlenwerte, nicht gesetzte Variablen und nicht deklarierte Eigenschaften; PSR-12, LF-Zeilenenden
@@ -75,6 +79,10 @@ Originally by HT (2004), now updated for PHP 8.2 to 8.4 and the current [LMO](ht
 3. Enable the team comparison for the league under *Edit → Basic settings → Display → Links → Team Vergleich*. New leagues have it enabled by default.
 
 Existing `.stats` files and templates of version 1.x keep working. Custom templates should be complete HTML pages; the placeholder `<!--Lang-->` provides the language code.
+
+### Languages
+
+The language files are in `lmo/lang/stats/`. German and English are complete and reviewed. **These language files were translated by an AI and may contain errors:** Bosanski, Cestina, Hrvatski, Magyar, Romanian and Slovenskega. In Espanol, Francais, Italiano, Nederlands, Norsk and Portugues this applies to the texts added later (setup page, special facts). Corrections are welcome.
 
 ### Credits
 
