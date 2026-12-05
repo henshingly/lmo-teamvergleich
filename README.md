@@ -33,7 +33,7 @@ Bereits vorhandene `.stats`-Dateien und Templates aus Version 1.x funktionieren 
 | `functions.php` | `addon/stats/` | Gemeinsame Funktionen und Datenermittlung |
 | `createstats.php` | `addon/stats/` | Adminseite zum Erstellen der `.stats`-Datei |
 | `lmo-*.inc.php` | `addon/stats/` | Einbindung in Spielplan, Ergebnisse, KO-Runde und Tippspiel |
-| `classes/pdf/` | `addon/classlib/` | PDF-Bibliothek [R&OS pdf-php](https://github.com/rospdf/pdf-php) 0.12.67, auf das Nötige gekürzt (`Cpdf.php`, `Cezpdf.php`, `include/TTF*.php`, Schrift `Helvetica.afm`). Zusammen mit dem [PDF-Addon](https://github.com/henshingly/lmo-pdf-addon) oder dem Vereinsplan gilt deren vollständiger Ordner, die Dateien sind kompatibel |
+| `classes/pdf/` | `addon/classlib/` | PDF-Bibliothek [R&OS pdf-php](https://github.com/rospdf/pdf-php) 0.12.67, auf das Nötige gekürzt (`Cpdf.php`, `Cezpdf.php`, `include/TTF*.php`, Schriften `Helvetica.afm`, `Helvetica-Bold.afm`). Zusammen mit dem [PDF-Addon](https://github.com/henshingly/lmo-pdf-addon) oder dem Vereinsplan gilt deren vollständiger Ordner, die Dateien sind kompatibel |
 | `*.tpl.php` | `template/stats/` | Templates `modern` (Standard), `standard`, `bigsymbol`, `komplett`, `yellow` |
 | `cfg.txt` | `config/stats/` | Anzeige (`anzeige=overlay|window|tab`), Breite und Höhe; im Admin unter *Allgemeine Einstellungen* |
 | `<Liga>.stats` | `config/stats/` | Einstellungen je Liga (wird im Admin erstellt) |

@@ -118,7 +118,8 @@ $meetingColumns = [
     'g' => $t($text['stats'][33]),
 ];
 $meetingOptions = ['cols' => [
-    'd' => $centered, 'h' => ['justification' => 'left'], 'e' => $centered, 'g' => ['justification' => 'left'],
+    'd' => $centered + ['width' => 70], 'h' => ['justification' => 'left', 'width' => 165],
+    'e' => $centered + ['width' => 65], 'g' => ['justification' => 'left', 'width' => 165],
 ]];
 $pdf->ezText('', 15);
 $pdf->ezText($t($text['stats'][4]), 12, ['justification' => 'center']);
@@ -130,9 +131,9 @@ foreach ($tv_data['leagues'] as $league) {
     foreach ($league['matches'] as $game) {
         $meetings[] = [
             'd' => $t($game['datum']),
-            'h' => $t($game['heim']),
+            'h' => $game['win'] === 'h' ? '<b>' . $t($game['heim']) . '</b>' : $t($game['heim']),
             'e' => $t(trim($game['tore'] . ' ' . $game['ende'])),
-            'g' => $t($game['gast']),
+            'g' => $game['win'] === 'g' ? '<b>' . $t($game['gast']) . '</b>' : $t($game['gast']),
         ];
     }
     $pdf->ezText('', 8);
