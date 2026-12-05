@@ -121,8 +121,7 @@ $meetingOptions = ['cols' => [
     'd' => $centered + ['width' => 70], 'h' => ['justification' => 'left', 'width' => 165],
     'e' => $centered + ['width' => 65], 'g' => ['justification' => 'left', 'width' => 165],
 ]];
-$pdf->ezText('', 15);
-$pdf->ezText($t($text['stats'][4]), 12, ['justification' => 'center']);
+$meetingHeading = true;
 foreach ($tv_data['leagues'] as $league) {
     if ($league['matches'] === []) {
         continue;
@@ -135,6 +134,16 @@ foreach ($tv_data['leagues'] as $league) {
             'e' => $t(trim($game['tore'] . ' ' . $game['ende'])),
             'g' => $game['win'] === 'g' ? '<b>' . $t($game['gast']) . '</b>' : $t($game['gast']),
         ];
+    }
+    // keep the table of a league on one page: title + heading row + games (about 16 points each)
+    $needed = 40 + (count($meetings) + 1) * 16 + ($meetingHeading ? 40 : 0);
+    if ($pdf->y - $needed < $pdf->ez['bottomMargin']) {
+        $pdf->ezNewPage();
+    }
+    if ($meetingHeading) {
+        $pdf->ezText('', 15);
+        $pdf->ezText($t($text['stats'][4]), 12, ['justification' => 'center']);
+        $meetingHeading = false;
     }
     $pdf->ezText('', 8);
     $pdf->ezTable($meetings, $meetingColumns, $t($league['name']), $meetingOptions);
