@@ -118,6 +118,20 @@ function tvTeamIcon(string $team, string $size = 'small', int $width = 0): strin
     if ($width > 0) {
         $attributes .= ' width="' . $width . '"';
     }
+    // SVG first (one file serves all sizes), needs LMO core with SVG icon support
+    if (function_exists('svgIconHeight')) {
+        $svgAttributes = ' alt="' . tvH($team) . '" loading="lazy"';
+        foreach (array_unique([$size, 'big', 'middle', 'small']) as $folder) {
+            $html = findImage($team, '/teams/' . $folder . '/', '.svg', $svgAttributes, '', $size);
+            if (is_string($html) && strncmp($html, '<img', 4) === 0) {
+                if ($width > 0) {
+                    // crests are roughly square: use the requested width as height
+                    $html = preg_replace("/ height='\d+'/", " height='" . $width . "'", $html);
+                }
+                return trim($html);
+            }
+        }
+    }
     foreach (const_array(CLASSLIB_IMG_TYPES) as $extension) {
         $html = findImage($team, '/teams/' . $size . '/', $extension, $attributes, '');
         if (is_string($html) && strncmp($html, '<img', 4) === 0) {
