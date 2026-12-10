@@ -61,8 +61,7 @@ function tvOverlayScript(): string
 #tv-dialog::backdrop{background:rgba(0,0,0,.55)}
 #tv-dialog iframe{display:block;width:100%;border:0;border-radius:14px;background:Canvas;color-scheme:light dark}
 #tv-dialog button{position:absolute;top:-14px;right:-14px;width:32px;height:32px;border-radius:50%;border:0;background:#fff;color:#111;font:20px/32px sans-serif;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.5);padding:0}
-</style>
-<script>
+</style><script>
 (function () {
     if (window.tvOverlayReady) { return; }
     window.tvOverlayReady = true;
