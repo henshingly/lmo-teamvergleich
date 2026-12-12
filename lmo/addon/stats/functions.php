@@ -180,6 +180,25 @@ function tvCompareUrl(string $liga, string $teamA, string $teamB, bool $pdf = fa
 }
 
 /**
+ * Whether the league has a ".stats" configuration file (same lookup as in stats.php).
+ * Without the file there is no comparison, so the symbol is not shown to visitors.
+ *
+ * @param string $liga league file name without ".l98" (may contain a sub folder)
+ */
+function tvHasConfig(string $liga): bool
+{
+    static $cache = [];
+    if (!isset($cache[$liga])) {
+        $file = PATH_TO_CONFIGDIR . '/stats/' . $liga . '.stats';
+        if (!is_file($file) && strpos($liga, '/') !== false) {
+            $file = PATH_TO_CONFIGDIR . '/stats/' . basename($liga) . '.stats';
+        }
+        $cache[$liga] = is_file($file);
+    }
+    return $cache[$liga];
+}
+
+/**
  * Link to the comparison of two teams (overlay dialog, popup window or new tab, see cfg.txt).
  *
  * @param string $liga  league file name without ".l98"
@@ -188,6 +207,9 @@ function tvCompareUrl(string $liga, string $teamA, string $teamB, bool $pdf = fa
 function tvCompareLink(string $liga, string $teamA, string $teamB, string $style = 'popup'): string
 {
     global $text;
+    if (!tvHasConfig($liga)) {
+        return '';
+    }
     [$width, $height] = tvPopupSize();
     $teamA = trim(strip_tags($teamA));
     $teamB = trim(strip_tags($teamB));
