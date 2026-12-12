@@ -97,6 +97,11 @@ function tvSymbolList(): array
             $symbols[] = $entry;
         }
     }
+    // pdf.svg lives in the LMO img folder (shared with the PDF addon)
+    if (is_file(PATH_TO_IMGDIR . '/pdf.svg') && !in_array('pdf.svg', $symbols, true)) {
+        $symbols[] = 'pdf.svg';
+        sort($symbols);
+    }
     return $symbols;
 }
 
@@ -264,11 +269,15 @@ function tvYesNo(string $name, string $value): string
  */
 function tvSymbolSelect(string $name, string $value, array $symbols): string
 {
-    $html = '<select name="' . $name . '" onchange="document.getElementById(\'prev_' . $name . '\').src=\'' . URL_TO_IMGDIR . '/stats/\'+this.value">';
+    $urls = [];
+    foreach ($symbols as $symbol) {
+        $urls[$symbol] = tvSymbolUrl($symbol);
+    }
+    $html = '<select name="' . $name . '" onchange="document.getElementById(\'prev_' . $name . '\').src=' . tvH(json_encode($urls, JSON_UNESCAPED_SLASHES)) . '[this.value]">';
     foreach ($symbols as $symbol) {
         $html .= '<option' . ($symbol === $value ? ' selected' : '') . '>' . tvH($symbol) . '</option>';
     }
-    return $html . '</select> <img id="prev_' . $name . '" src="' . URL_TO_IMGDIR . '/stats/' . tvH($value) . '" height="18" alt="">';
+    return $html . '</select> <img id="prev_' . $name . '" src="' . tvH(tvSymbolUrl($value)) . '" height="18" alt="">';
 }
 
 $tvBase = PATH_TO_LMO . '/' . $dirliga;

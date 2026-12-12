@@ -686,3 +686,14 @@ function tvPdfText($value): string
 {
     return html_entity_decode((string)$value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 }
+
+/**
+ * URL of a symbol: img/stats/<name>, or img/<name> for the shared pdf.svg.
+ */
+function tvSymbolUrl(string $name): string
+{
+    if (!is_file(PATH_TO_IMGDIR . '/stats/' . $name) && is_file(PATH_TO_IMGDIR . '/' . $name)) {
+        return URL_TO_IMGDIR . '/' . $name;
+    }
+    return URL_TO_IMGDIR . '/stats/' . $name;
+}

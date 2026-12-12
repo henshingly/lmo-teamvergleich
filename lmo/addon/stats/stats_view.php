@@ -199,7 +199,7 @@ $tv_pdf = '&nbsp;';
 if ((string)($tv_cfg['pdf_verlinken'] ?? '0') === '1') {
     $title = tvH($text['stats'][11] . ' (' . $text['stats'][12] . ')');
     $tv_pdf = '<a href="' . tvCompareUrl($c, $a, $b, true) . '" target="_blank" title="' . $title . '"><img src="'
-        . $tv_icon_dir . tvH($tv_cfg['pdf_symbol'] ?? 'pdf.svg') . '" width="15" border="0" alt="' . $title . '"></a>';
+        . tvH(tvSymbolUrl((string)($tv_cfg['pdf_symbol'] ?? 'pdf.svg'))) . '" width="15" border="0" alt="' . $title . '"></a>';
 }
 $template->setVariable('Pdf', $tv_pdf);
 $template->setVariable('Lang', tvH($text[798] ?? 'en'));
