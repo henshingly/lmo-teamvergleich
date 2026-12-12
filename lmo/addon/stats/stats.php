@@ -73,6 +73,19 @@ if ($template_name === '' || !is_file(PATH_TO_TEMPLATEDIR . '/stats/' . $templat
 $template = new HTML_Template_IT(PATH_TO_TEMPLATEDIR . '/stats');
 $template->loadTemplatefile($template_name . '.tpl.php');
 
+// Theme of the LMO dark mode setting: visitor choice (cookie lmo_theme) or admin default; without dark mode the system setting applies
+$tv_theme = 'auto';
+if (!empty($darkmode_enabled)) {
+    if (isset($darkmode_default) && in_array($darkmode_default, ['auto', 'light', 'dark'], true)) {
+        $tv_theme = $darkmode_default;
+    }
+    if (isset($_COOKIE['lmo_theme']) && in_array($_COOKIE['lmo_theme'], ['auto', 'light', 'dark'], true)) {
+        $tv_theme = $_COOKIE['lmo_theme'];
+    }
+}
+$template->setVariable('Themeklasse', 'lmo-theme-' . $tv_theme);
+$template->setVariable('LmoUrl', URL_TO_LMO);  // Bootstrap files of the LMO (help/assets/vendor/bootstrap)
+
 header('Content-Type: text/html; charset=utf-8');
 require PATH_TO_ADDONDIR . '/stats/stats_view.php';
 $template->show();

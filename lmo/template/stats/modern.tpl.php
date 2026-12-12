@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="<!--Lang-->">
+<html lang="<!--Lang-->" class="<!--Themeklasse-->">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,8 +17,9 @@
   --b: #e8590c;
   --win: #1c2333;
 }
+/* dark: automatic (system setting) unless forced to light, or forced dark (class set from the LMO dark mode setting) */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not(.lmo-theme-light) {
     --bg: #141824;
     --card: #1d2333;
     --fg: #e9ecf4;
@@ -30,6 +31,18 @@
     --b: #ff8a4c;
     --win: #fff;
   }
+}
+:root.lmo-theme-dark {
+  --bg: #141824;
+  --card: #1d2333;
+  --fg: #e9ecf4;
+  --muted: #98a1b6;
+  --line: #2a3248;
+  --accent: #7f9cff;
+  --a: #6f8cff;
+  --u: #56607a;
+  --b: #ff8a4c;
+  --win: #fff;
 }
 * { box-sizing: border-box; }
 body {

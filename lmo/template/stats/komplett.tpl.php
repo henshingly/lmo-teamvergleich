@@ -1,10 +1,15 @@
 <!DOCTYPE html>
-<html lang="<!--Lang-->">
+<html lang="<!--Lang-->" class="<!--Themeklasse-->">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><!--Teama--> vs. <!--Teamb--></title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+<script>
+(function(){var h=document.documentElement,c=h.classList;
+var dark=c.contains("lmo-theme-dark")||(!c.contains("lmo-theme-light")&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+h.setAttribute("data-bs-theme",dark?"dark":"light");})();
+</script>
+<link rel="stylesheet" href="<!--LmoUrl-->/help/assets/vendor/bootstrap/bootstrap.min.css">
 <style>
 .tv-table { width: 95%; margin: 0 auto 1rem; border-collapse: collapse; }
 .tv-table td { padding: 3px 6px; }
@@ -64,7 +69,7 @@ a:hover span.popup { display: inline; position: absolute; width: 14em; padding: 
     <div class="col-8 text-end"><!--VERSION--><br><!--VERSIONa--><br><!--SPRACHE--><br><!--Dauer--></div>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="<!--LmoUrl-->/help/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
 <script>
   document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (element) {
     new bootstrap.Tooltip(element);
